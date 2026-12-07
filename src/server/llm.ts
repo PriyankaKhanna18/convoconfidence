@@ -13,7 +13,7 @@ type Provider = { name: string; key: () => string; call: (key: string, req: Chat
 class Cutoff extends Error {}
 
 /** OpenAI-compatible chat completions (Groq, Gemini's compatibility endpoint). */
-function openAiCompatible(url: string, model: string) {
+function openAiCompatible(url: string, model: string, extra: Record<string, unknown> = {}) {
   return async (key: string, req: ChatReq, signal: AbortSignal) => {
     const res = await fetch(url, {
       method: 'POST',
@@ -22,10 +22,12 @@ function openAiCompatible(url: string, model: string) {
       body: JSON.stringify({
         model,
         messages: req.messages,
-        max_tokens: req.maxTokens,
+        // Reasoning models spend tokens before answering; leave headroom so the reply isn't cut off.
+        max_tokens: extra.reasoning_effort ? req.maxTokens + 200 : req.maxTokens,
         temperature: req.temperature,
         stream: false,
         ...(req.json ? { response_format: { type: 'json_object' } } : {}),
+        ...extra,
       }),
     });
     if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
@@ -71,7 +73,10 @@ async function cohere(key: string, req: ChatReq, signal: AbortSignal, retry = tr
 }
 
 const PROVIDERS: Provider[] = [
-  { name: 'groq', key: () => secret('GROQ_API_KEY', 'GROQ_KEY'), call: openAiCompatible('https://api.groq.com/openai/v1/chat/completions', 'llama-3.3-70b-versatile') },
+  { name: 'groq', key: () => secret('GROQ_API_KEY', 'GROQ_KEY'), call: openAiCompatible('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', {
+      reasoning_effort: 'low',
+      include_reasoning: false,
+    }) },
   {
     name: 'gemini',
     key: () => secret('GEMINI_API_KEY', 'GOOGLE_API_KEY'),
