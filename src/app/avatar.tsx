@@ -67,7 +67,7 @@ export default function AvatarBuilder() {
           return <Chip key={a} label={locked ? 'Headphones: Level 3' : a} locked={locked} on={av.acc === a} onPress={() => setAvatar({ acc: a })} />;
         })}
       </Row>
-      <Btn label={edit ? 'Save' : 'Start my 8-minute check-in'} onPress={() => (edit ? router.back() : router.push('/diagnostic'))} style={{ marginTop: 8 }} />
+      <Btn label={edit ? 'Save' : 'Start my quick check-in'} onPress={() => (edit ? router.back() : router.push('/diagnostic'))} style={{ marginTop: 8 }} />
     </Screen>
   );
 }

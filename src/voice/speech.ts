@@ -70,7 +70,7 @@ function sentences(text: string): string[] {
 }
 
 /** Speaks with the browser's own voice. Calls `done` once when the line ends or fails. */
-function browserSpeak(text: string, pref: string, done: () => void): () => void {
+function browserSpeak(text: string, pref: string, done: () => void, rate = 1): () => void {
   const voice = pickVoice(pref);
   const google = /^google/i.test(voice?.name ?? '');
   const parts = sentences(text);
@@ -79,7 +79,7 @@ function browserSpeak(text: string, pref: string, done: () => void): () => void 
     const u = new w.SpeechSynthesisUtterance(part);
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? 'en-US';
-    u.rate = 1;
+    u.rate = rate;
     // Shifting the pitch makes Google's voices sound synthetic, so they play as recorded.
     u.pitch = google ? 1 : pref === 'Male voice' ? 0.9 : 1.05;
     if (i === parts.length - 1) u.onend = done;
@@ -205,7 +205,7 @@ export function speak(text: string, pref: string, onEnd: () => void, opts: { slo
     if (finished) return;
     if (!ttsSupported()) return;
     begin();
-    stop = browserSpeak(parts.slice(from).join(' '), pref, done);
+    stop = browserSpeak(parts.slice(from).join(' '), pref, done, opts.slow ? 0.75 : 1);
   };
   if (!w) return cancel;
 

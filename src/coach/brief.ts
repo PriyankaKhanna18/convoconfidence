@@ -26,6 +26,15 @@ export const TIPS: Record<Exclude<GroupKey, 'felt'>, { tip: string; why: string 
   },
 };
 
+/** Stretch tips for when nothing is below target. One per day. */
+const STRETCH = [
+  'Add one small detail to every answer: not just "Good", but "Good, I finally finished my project."',
+  'Use the other person\'s name once in a conversation. It sounds warm and confident.',
+  'When you agree, add a reason: "Totally, because..." It turns a reply into a conversation.',
+  'Try one new phrase from your lessons in a real conversation today.',
+  'End a chat on purpose: "Anyway, it was great talking to you!" sounds natural and kind.',
+];
+
 export type Brief = {
   level: number;
   levelName: string;
@@ -61,7 +70,8 @@ export function buildBrief(s: State): Brief {
         .filter((x): x is { key: GroupKey; v: number } => x.v != null)
         .sort((a, b) => a.v - b.v)
     : [];
-  const weakest = (ranked.find((r) => r.key !== 'felt')?.key ?? null) as Brief['weakest'];
+  // Only call something a weak spot if it is actually below target.
+  const weakest = (ranked.find((r) => r.key !== 'felt' && r.v < 80)?.key ?? null) as Brief['weakest'];
   const strongest = ranked.length ? ranked[ranked.length - 1].key : null;
 
   const nl = nextLesson(level, s.done);
@@ -92,7 +102,7 @@ export function buildBrief(s: State): Brief {
     kpis,
     strongest,
     weakest,
-    tip: weakest ? TIPS[weakest] : null,
+    tip: weakest ? TIPS[weakest] : groups ? { tip: STRETCH[Math.floor(Date.now() / DAY) % STRETCH.length], why: 'Your recent numbers are on target, so here is a stretch goal.' } : null,
     next: { id: nl.id, title: nl.title, isBoss: nref.isBoss },
     focus,
     missions,

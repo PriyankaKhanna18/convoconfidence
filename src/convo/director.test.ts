@@ -6,6 +6,7 @@ import type { Plan } from './plan';
 const plan: Plan = {
   kind: 'diagnostic',
   title: 't',
+  coachName: 'Maya',
   learner: { name: 'Ana', level: 0, language: '', role: 'Student', field: '' },
   closing: 'coach',
   segments: [

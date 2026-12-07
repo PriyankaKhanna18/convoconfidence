@@ -301,6 +301,26 @@ export function useConversation({ plan, onDone }: Options) {
     [respond],
   );
 
+  /** Ends the conversation with a short spoken goodbye (thanks, praise, a recommendation), then finishes. */
+  const wrapUp = useCallback(async () => {
+    if (r.current.finished || r.current.closing) return;
+    if (!r.current.turns.length) return finish();
+    r.current.closing = true;
+    r.current.cancelSpeak();
+    r.current.stopListen();
+    setSpeaking(false);
+    go('thinking');
+    const plan = live.current.plan;
+    const last = plan.segments.length - 1;
+    // Ask for the closing as if the last part had reached its limit.
+    const closingPlan: Plan = { ...plan, segments: plan.segments.map((sg, i) => (i === last ? { ...sg, minTurns: 0, maxTurns: 0 } : sg)) };
+    const seg = plan.segments[last];
+    const next = await nextLine(closingPlan, last, r.current.lines, 1, praiseFacts(r.current.turns, { phrases: seg.phrases }));
+    if (!r.current.alive || r.current.finished) return;
+    if (next.lesson) r.current.recommended = next.lesson;
+    say(next.say, 'finish');
+  }, [finish, say]);
+
   useEffect(() => {
     r.current.alive = true;
     return () => {
@@ -335,6 +355,7 @@ export function useConversation({ plan, onDone }: Options) {
     setPtt,
     submitTyped,
     endNow: finish,
+    wrapUp,
   };
 }
 

@@ -13,9 +13,9 @@ export default function Consent() {
   const [agree, setAgree] = useState(false);
 
   const points: [string, string, string][] = [
-    ['We measure, not judge.', 'Your voice is used during practice to measure pauses, filler words and response time. Your accent is never scored.', t.brandText],
-    ['Nothing leaves this phone.', 'In this pilot build, your speech is turned into text by your browser, and your transcripts and scores are stored only on this device.', t.mintText],
-    ['When the cloud coach is switched on,', 'conversations will run on Google\'s free Gemini service, where Google may use them to improve its products. You will be asked again first.', t.lemonText],
+    ['We measure, not judge.', 'Your voice is used during practice to measure pauses, filler words and response time. Your accent is never scored. Optional accent practice only checks which words a listener would catch.', t.brandText],
+    ['How the coach hears you.', 'Your microphone measures when you start and stop talking. The words you say are sent to our AI provider so the coach can reply. When full speech analysis is on, a short recording of each reply is sent too, to count pauses and "um"s. Recordings are not kept after they are analysed.', t.mintText],
+    ['Where your progress lives.', 'With an account, your progress is saved to it so you can use any device. As a guest, it stays on this device only.', t.lemonText],
     ['You are in control.', 'Download or delete everything any time in Settings.', t.skyText],
   ];
 

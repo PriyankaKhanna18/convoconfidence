@@ -6,8 +6,8 @@ import { useTheme } from '@/theme/useTheme';
 import { Btn, Eyebrow, H1, Row, Screen, T } from '@/ui/kit';
 
 const STEPS: { title: string; body: string; color: Accent }[] = [
-  { title: 'Tap the orb and just talk', body: 'Your coach listens, replies in a natural American voice, and you can interrupt any time, just like a real chat.', color: 'brand' },
-  { title: 'Learn, practice, debrief', body: 'Every lesson teaches one unwritten rule, lets you practice it out loud, then shows what went well and what to try.', color: 'sky' },
+  { title: 'Tap your coach and just talk', body: 'It is hands-free, like a phone call. Your coach listens, answers what you actually said, and you can tap to interrupt any time.', color: 'brand' },
+  { title: 'Learn, quiz, practice, feedback', body: 'Every lesson teaches one unwritten rule, lets you practice it out loud with a character, then shows what went well and what to try.', color: 'sky' },
   { title: 'Then try it for real', body: 'Missions take your new phrase into a real café, class or call. That is where confidence really grows.', color: 'mint' },
   { title: 'Watch yourself improve', body: 'Track your response time, filler words and confidence. Level up and unlock new items for your avatar.', color: 'lemon' },
 ];

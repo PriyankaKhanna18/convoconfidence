@@ -93,8 +93,8 @@ export function CoachAvatar({
           <G transform={`translate(0 ${breathe}) rotate(${tilt} 60 70)`}>
             {/* shoulders */}
             <Path d="M22 124 C22 96 40 86 60 86 C80 86 98 96 98 124 Z" fill={shirt} />
-            <Path d="M50 86 L60 96 L70 86" fill="none" stroke="#FFFFFF" strokeWidth={2.5} strokeLinejoin="round" />
-            <Path d="M54 74 h12 v14 h-12 Z" fill={skin} />
+            <Path d="M54 74 h12 v12 h-12 Z" fill={skin} />
+            <Path d="M51 86 L60 95 L69 86 Z" fill={skin} />
             {/* head */}
             <Ellipse cx="60" cy="54" rx="23" ry="25" fill={skin} />
             {look === 'coach' ? (

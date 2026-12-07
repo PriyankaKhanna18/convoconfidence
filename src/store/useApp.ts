@@ -126,6 +126,8 @@ const initial: Data = {
   guest: false,
 };
 
+const voiced = (k: Kpis) => k.latencyS != null || k.pausesPer100 != null;
+
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 function markDay(days: string[]): string[] {
@@ -145,7 +147,8 @@ export const useApp = create<Data & Actions>()(
         const s = get();
         const kpis = computeKpis(turns);
         const groups = scoreGroups(kpis, felt);
-        const session: Session = { id: uid(), at: Date.now(), kind, title, lessonId, turns, kpis, groups, ci: confidenceIndex(groups), felt, recommended };
+        // The index needs measured speech; a typed-only session has none, so it gets no index.
+        const session: Session = { id: uid(), at: Date.now(), kind, title, lessonId, turns, kpis, groups, ci: voiced(kpis) ? confidenceIndex(groups) : null, felt, recommended };
 
         // Personal best: compare with the user's own record, never with other people.
         const earlier = s.sessions.map((x) => x.kpis.latencyS).filter((x): x is number => x != null);
@@ -177,7 +180,7 @@ export const useApp = create<Data & Actions>()(
           sessions: s.sessions.map((x) => {
             if (x.id !== sessionId) return x;
             const groups = scoreGroups(x.kpis, felt);
-            return { ...x, felt, groups, ci: confidenceIndex(groups) };
+            return { ...x, felt, groups, ci: voiced(x.kpis) ? confidenceIndex(groups) : null };
           }),
         })),
 

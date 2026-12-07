@@ -1,7 +1,9 @@
 import { Brief, briefForPrompt } from '@/coach/brief';
 import { DIAGNOSTIC, LessonRef, Noise } from '@/content';
 import { DIFFICULTY, Difficulty, Persona, Scenario } from '@/content/personas';
-import type { Profile } from '@/store/useApp';
+import { Profile, useApp } from '@/store/useApp';
+
+const coach = () => coachNameFor(useApp.getState().voice);
 
 // A conversation is a list of segments. Each segment has goals for the AI to
 // work towards, not lines to read. The scripted lines are only a fallback for
@@ -34,6 +36,8 @@ export type Learner = { name: string; level: number; language: string; role: str
 export type Plan = {
   kind: 'diagnostic' | 'lesson' | 'free' | 'practice';
   title: string;
+  /** The coach's first name, matching the chosen voice. */
+  coachName: string;
   learner: Learner;
   segments: Segment[];
   /** Extra style rule, e.g. difficulty. */
@@ -45,6 +49,8 @@ export type Plan = {
   /** How the last line sounds: the coach steps out of the role-play to give praise. */
   closing: 'coach' | 'in-character';
 };
+
+export const coachNameFor = (voice: string) => (voice === 'Male voice' ? 'Jordan' : 'Maya');
 
 export const learnerOf = (p: Profile, level: number): Learner => ({
   name: p.name || 'there',
@@ -58,6 +64,7 @@ export function diagnosticPlan(p: Profile): Plan {
   const parts = DIAGNOSTIC.parts.filter((x) => !x.proOnly || p.role === 'Working professional');
   return {
     kind: 'diagnostic',
+    coachName: coach(),
     title: 'Check-in',
     learner: learnerOf(p, 0),
     closing: 'coach',
@@ -68,7 +75,7 @@ export function diagnosticPlan(p: Profile): Plan {
       setting: x.key === 'cafe' ? 'A busy campus café counter.' : 'A relaxed one-to-one chat in a speaking-practice app.',
       goals: x.goals,
       cue: x.cue,
-      opener: x.opener.replace('{name}', p.name || 'there'),
+      opener: x.opener.replace('{name}', p.name || 'there').replace('{coach}', coach()),
       fallback: x.fallback,
       minTurns: x.minTurns,
       maxTurns: x.maxTurns,
@@ -83,6 +90,7 @@ export function lessonPlan(ref: LessonRef, p: Profile): Plan {
   const beats = rp.lines.map((l, i) => `${i + 1}. "${l}"`).join(' ');
   return {
     kind: 'lesson',
+    coachName: coach(),
     title: ref.lesson.title,
     learner: learnerOf(p, ref.level.n),
     closing: 'coach',
@@ -93,7 +101,7 @@ export function lessonPlan(ref: LessonRef, p: Profile): Plan {
         speaker: rp.character,
         setting: rp.setting,
         goals: [
-          `Play the scene naturally. Cover these moments roughly in this order, adapting to what the learner says (skip one if they already answered it): ${beats}`,
+          `Scene outline: the moments to get through, roughly in this order. These are examples of what happens, NOT a script: say them in your own words and react to the learner (skip a moment if they already covered it): ${beats}`,
           `The lesson is about: ${ref.lesson.rule}`,
         ],
         opener: rp.lines[0],
@@ -111,6 +119,7 @@ export function lessonPlan(ref: LessonRef, p: Profile): Plan {
 export function practicePlan(persona: Persona, scenario: Scenario, difficulty: Difficulty, p: Profile, level: number): Plan {
   return {
     kind: 'practice',
+    coachName: coach(),
     title: `${persona.name}: ${scenario.title}`,
     learner: learnerOf(p, level),
     closing: 'coach',
@@ -138,6 +147,7 @@ export function practicePlan(persona: Persona, scenario: Scenario, difficulty: D
 export function customPlan(who: string, situation: string, difficulty: Difficulty, p: Profile, level: number): Plan {
   return {
     kind: 'practice',
+    coachName: coach(),
     title: `${who}: ${situation}`.slice(0, 60),
     learner: learnerOf(p, level),
     closing: 'coach',
@@ -163,6 +173,7 @@ export function customPlan(who: string, situation: string, difficulty: Difficult
 export function coachChatPlan(p: Profile, brief: Brief, opener: string): Plan {
   return {
     kind: 'free',
+    coachName: coach(),
     title: 'Chat with coach',
     learner: learnerOf(p, brief.level),
     closing: 'coach',

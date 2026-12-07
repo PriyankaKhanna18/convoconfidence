@@ -46,7 +46,7 @@ function CoachChat({ brief, onSaved }: { brief: Brief; onSaved: (s: Session) => 
           {convo.bubbles.slice(-3).map((b, i) => (
             <ChatBubble key={`${convo.bubbles.length}-${i}`} who={b.who} text={b.text} />
           ))}
-          {convo.turnCount > 0 && !convo.finished ? <Btn label="End chat" kind="outline" height={44} onPress={convo.endNow} /> : null}
+          {convo.turnCount > 0 && !convo.finished ? <Btn label="End chat" kind="outline" height={44} onPress={convo.wrapUp} /> : null}
         </View>
       ) : null}
     </View>
@@ -136,7 +136,7 @@ export default function Coach() {
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: brief.next.isBoss ? t.lemon : t.sky }} />
           <View style={{ flex: 1 }}>
             <T size={12} w="bold" c={brief.next.isBoss ? t.lemonText : t.skyText}>
-              {brief.next.isBoss ? `BOSS BATTLE · +${XP.boss} XP` : 'NEXT LESSON · QUICK CHAT'}
+              {brief.next.isBoss ? `BOSS BATTLE · +${XP.boss} XP` : 'NEXT LESSON'}
             </T>
             <T size={15} w="semibold" style={{ marginTop: 2 }}>
               {brief.next.title}

@@ -2,7 +2,7 @@
   "parts": [
     {
       "key": "warmup", "label": "WARM-UP", "noise": "off", "speaker": "your coach",
-      "opener": "Hi {name}! I'm your coach. Let's just chat for a few minutes, no pressure. To start, tell me a bit about yourself.",
+      "opener": "Hi {name}! I'm {coach}, your coach. Let's just chat for a few minutes, no pressure. To start, tell me a bit about yourself.",
       "goals": ["Get to know the learner: who they are and what they do", "Find out what brought them to the US", "React with real interest to their answers"],
       "fallback": ["Nice. And what brought you to the US?", "That sounds like a big step. How's it been so far?"],
       "minTurns": 2, "maxTurns": 3, "askBack": false

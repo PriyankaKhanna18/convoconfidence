@@ -33,7 +33,9 @@ export default function Diagnostic() {
     const session = addSession({ kind: 'diagnostic', title: 'Check-in', turns: all, felt });
     const cafeKpis = computeKpis(all.filter((x) => x.segment === 'cafe'));
     const ci = session.ci ?? confidenceIndex(scoreGroups(session.kpis, felt));
-    set({ placement: placeLevel(ci, cafeKpis.latencyS) });
+    // Without voice we cannot measure pace, so a typed check-in starts no higher than Level 2.
+    const placed = placeLevel(ci, cafeKpis.latencyS);
+    set({ placement: session.kpis.latencyS == null ? Math.min(2, placed) : placed });
     router.replace('/results');
   };
 

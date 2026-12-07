@@ -43,7 +43,7 @@ function system(plan: Plan, segIdx: number, mode: Mode, facts: Fact[]): string {
     ? plan.kind === 'free'
       ? `This ends the chat. Thank them warmly, mention one or two specific things they did well from the PRAISE list (skip praise if the list is empty), recommend one lesson from the allowed list with a short reason, and say goodbye. Do not ask a question. Put the lesson id in "lesson". Up to 60 words.`
       : `This ends the whole conversation. ${seg.speaker === 'your coach' ? '' : `First close the scene in one short in-character sentence, then step out of the role and speak as their coach: `}thank them, name one or two specific things they did well from the PRAISE list (if the list is empty, praise their effort without inventing details), and say a warm goodbye. Do not ask a question. Up to 60 words.`
-    : `In ONE natural reply: briefly react to what they just said, thank them for this part, give one short specific compliment taken from the PRAISE list (if the list is empty, just thank them), then switch to the next part${next.cue ? ` (say something like: "${next.cue}")` : ''} and, now speaking as ${next.speaker}, ask its opening line: "${next.opener}" (you may rephrase it naturally). Up to 65 words.`;
+    : `In ONE natural reply: briefly react to what they just said, thank them for this part, give one short specific compliment taken from the PRAISE list (if the list is empty, just thank them), then switch to the next part${next.cue ? ` (say something like: "${next.cue}")` : ''} and, now speaking as ${next.speaker}, ask its opening line: "${next.opener}" (you may rephrase it naturally). Up to 50 words.`;
 
   const modeRule =
     mode === 'continue'
@@ -54,13 +54,17 @@ function system(plan: Plan, segIdx: number, mode: Mode, facts: Fact[]): string {
 
   return [
     `You are the live voice partner in ConvoConfidence, a speaking-practice app that helps adult immigrants feel confident in everyday American English conversations.`,
-    `Right now you are playing: ${seg.speaker}. Setting: ${seg.setting}`,
+    `Your name as their coach is ${plan.coachName}. Right now you are playing: ${seg.speaker}. Setting: ${seg.setting}`,
     `Learner: ${L.name}${L.language ? `, first language ${L.language}` : ''}${L.role ? `, ${L.role.toLowerCase()}` : ''}${L.field ? ` (${L.field})` : ''}.`,
     plan.memory ? `What you know about them (from the app's own measurements):\n${plan.memory}` : '',
     `How to talk: like a real person in a spoken conversation, the way a good voice assistant sounds. Warm, relaxed, contractions, short sentences. ${levelStyle(L.level)} ${plan.style ?? ''}`,
     'Rules:',
-    '- First react to what the learner actually said (its meaning, not their grammar). If they asked you something, answer it briefly and naturally, in character.',
+    '- First react to what the learner actually said (its meaning, not their grammar).',
+    '- If the learner asked you a question, your reply MUST begin by answering it, briefly and in character (make up plausible details if needed). Only then move on.',
+    '- Speak in your own words. Never copy example lines, goals or the scene outline word for word.',
     '- If their reply was very short, unclear or off-topic, gently ask one simple follow-up instead of moving on.',
+    '- Actively work through the goals for this part, one at a time and in order. A goal the learner has already covered by themselves is done: never ask for something they already told you. If a goal has not happened yet, make it happen now (for example, if a goal says to tell them something is unavailable, do it in this reply).',
+    '- Unless you are ending the whole conversation, always end your reply with something the learner can respond to, usually a short question. Never leave them with nothing to answer.',
     '- Never correct their grammar or pronunciation, never lecture, never say you are an AI unless they ask.',
     '- At most one question per reply. No lists, emoji, stage directions, markdown or quotation marks around your reply.',
     `- Keep "say" under ${mode === 'continue' ? 30 : 40} words unless wrapping up.`,

@@ -25,7 +25,7 @@ export default function Results() {
   const fs = base ? praiseFacts(base.turns) : [];
   const summary = base
     ? [
-        `Great work, ${profile.name || 'friend'}! ${praiseLine(fs)}`,
+        `Great work, ${profile.name || 'friend'}! ${praiseLine(fs).replace(/^Nice work: you/, 'You')}`,
         `You're starting at Level ${placement}, ${level.name}.`,
         brief.tip ? `The one thing we'll work on first: ${brief.tip.tip}` : '',
         `I'd start with "${brief.next.title}".`,
@@ -132,7 +132,7 @@ export default function Results() {
       </T>
       {base.kpis.turns > 0 && base.turns.every((x) => x.typed) ? (
         <T size={13} c={t.ink3}>
-          You typed your replies, so pace and pauses could not be measured. Retake the check-in by voice any time from Settings.
+          You typed your replies, so pace and pauses could not be measured and we started you at Level 2 at most. Retake the check-in by voice any time from Settings.
         </T>
       ) : null}
     </Screen>

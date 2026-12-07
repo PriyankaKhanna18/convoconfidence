@@ -23,7 +23,7 @@ export async function feedbackWords(turns: Turn[], k: Kpis, focus: string, phras
     'You are a warm, specific English conversation coach for adult immigrants. Give feedback on conversation confidence, not grammar. ' +
     'Use only the measurements and praise items you are given; never invent or change a number. Quote a few of the learner\'s own words when it helps. ' +
     'Return JSON with exactly two string keys: "well" (one or two things they did well, start with "You") and "next" (one concrete thing to try next time, with an example phrase, start with "Next time"). ' +
-    'Each value is one or two short sentences, under 40 words.';
+    'Each value is one or two short sentences, under 40 words. "next" must be about something they did NOT already do well (check the measurements and goals); never suggest a move they already made.';
   const user = `Focus: ${focus}\nMeasurements: ${facts}\nThings they did well (measured): ${praise || 'none recorded'}\n\nTranscript:\n${transcript}\n\nReturn the JSON now.`;
   const parsed = await chatJson<{ well?: unknown; next?: unknown }>(
     [

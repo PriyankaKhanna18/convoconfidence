@@ -181,7 +181,7 @@ export default function Practice() {
                 Situation with the {persona.name.toLowerCase()}
               </T>
               {persona.scenarios.map((s) => (
-                <Chip key={s.id} label={s.title} sub={s.goals.join(' · ')} on={scenario?.id === s.id} onPress={() => setScenario(s)} />
+                <Chip key={s.id} label={s.title} on={scenario?.id === s.id} onPress={() => setScenario(s)} />
               ))}
             </View>
           )}

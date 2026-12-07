@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       model_id: MODEL,
       transcript: text,
       voice: { id: VOICES[body.voice] ?? VOICES['Female voice'] },
-      ...(speed ? { generation_config: { speed: 0.8 } } : {}),
+      ...(speed ? { generation_config: { speed: 0.65 } } : {}),
       output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
       language: 'en',
     }),
