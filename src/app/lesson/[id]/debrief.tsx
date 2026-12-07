@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { debriefWords, useAiSource } from '@/ai/cohere';
+import { useAiReady } from '@/ai/client';
+import { feedbackWords } from '@/convo/feedback';
 import { View } from 'react-native';
 import { findLesson } from '@/content';
 import { asksBack } from '@/kpi/compute';
@@ -9,13 +10,15 @@ import { currentLevel, XP } from '@/game/rules';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
 import { Btn, Card, Chip, Eyebrow, H1, Row, Screen, T } from '@/ui/kit';
+import { LessonHeader } from '@/ui/nav';
 
 export default function Debrief() {
   const t = useTheme();
   const router = useRouter();
   const { id, s } = useLocalSearchParams<{ id: string; s: string }>();
-  const { profile, sessions, setFelt, setNotes, completeLesson, done, placement } = useApp();
-  const aiOn = !!useAiSource();
+  const { profile, sessions, setFelt, setNotes, completeLesson, done, placement, accentPractice } = useApp();
+  const aiOn = useAiReady();
+  const [how, setHow] = useState(false);
   const [writing, setWriting] = useState(false);
   const ref = findLesson(id);
   const session = sessions.find((x) => x.id === s);
@@ -26,7 +29,7 @@ export default function Debrief() {
     if (!needsNotes || !ref || !session) return;
     let alive = true;
     setWriting(true);
-    debriefWords(session.turns, session.kpis, `${ref.lesson.title}. ${ref.lesson.rule}`)
+    feedbackWords(session.turns, session.kpis, `${ref.lesson.title}. ${ref.lesson.rule}`, ref.lesson.phrases)
       .then((n) => alive && setNotes(session.id, n))
       .catch(() => {})
       .finally(() => setWriting(false));
@@ -41,12 +44,14 @@ export default function Debrief() {
   const k = session.kpis;
   const askable = session.turns.filter((x) => x.askBackNatural !== false);
   const asked = askable.filter((x) => asksBack(x.user)).length;
-  const notes = session.notes ?? debriefNotes(session.groups, k, lesson.better.natural);
+  const rules = debriefNotes(session.groups, k, lesson.better.natural);
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const notes = session.notes ? { well: cap(session.notes.well), next: cap(session.notes.next) } : { well: cap(rules.well), next: cap(rules.next) };
   const firstTime = !done[id];
 
   const tiles: [string, string, string, string][] = [
     [k.latencyS == null ? '–' : `${k.latencyS.toFixed(1)} s`, 'Time to reply', 'Goal under 1.0', t.brandText],
-    [String(k.fillersPer100), 'Fillers per 100 words', 'Goal under 4', t.mintText],
+    [k.fillersPer100 == null ? '–' : String(k.fillersPer100), 'Fillers per 100 words', k.fillersPer100 == null ? 'Not measured' : 'Goal under 4', t.mintText],
     [askable.length ? `${asked} of ${askable.length}` : `${k.wordsPerTurn}`, askable.length ? 'Asked back' : 'Words per turn', askable.length ? 'Goal over half' : 'Goal 8 to 40', t.skyText],
   ];
 
@@ -54,12 +59,13 @@ export default function Debrief() {
     const before = currentLevel(placement, done);
     completeLesson(id);
     if (isBoss && firstTime && ref.level.n === before && before < 6) return router.replace(`/levelup?level=${before + 1}&from=${id}`);
-    router.replace(`/lesson/${id}/mission`);
+    router.replace(`/levelup?done=${id}`);
   };
 
   return (
-    <Screen gap={16} top={24}>
-      <Eyebrow>DEBRIEF{firstTime ? ` · +${isBoss ? XP.boss : XP.lesson} XP` : ''}</Eyebrow>
+    <Screen gap={16} top={24} footer={<Btn label={firstTime ? `Accept mission and finish lesson` : 'Finish lesson'} onPress={finish} />}>
+      <LessonHeader step={3} title={lesson.title} />
+      <Eyebrow>FEEDBACK{firstTime ? ` · +${isBoss ? XP.boss : XP.lesson} XP` : ''}</Eyebrow>
       <H1>Nice work, {profile.name}!</H1>
       {session.best ? (
         <View style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.lemon }}>
@@ -83,10 +89,20 @@ export default function Debrief() {
           </Card>
         ))}
       </Row>
+      <Btn label={how ? 'Hide how we measured this' : 'How we measured this'} kind="ghost" height={36} onPress={() => setHow(!how)} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      {how ? (
+        <Card pad={14} radius={14}>
+          <T size={13} c={t.ink2} lh={1.5}>
+            Time to reply: from the moment the other voice stopped to the moment your microphone picked up your voice. Typed replies are left out.{'\n'}
+            Fillers: "um", "uh" and similar, counted from a transcript that keeps them. Some browsers remove them, so it shows "Not measured" when we can't count them fairly.{'\n'}
+            Asked back: replies where you asked the other person a question, in moments where that fits.
+          </T>
+        </Card>
+      ) : null}
       <Card>
         <T size={14} lh={1.5}>
           <T size={14} w="bold" c={t.mintText}>
-            You did well:{' '}
+            What went well:{' '}
           </T>
           {notes.well}
         </T>
@@ -140,7 +156,33 @@ export default function Debrief() {
           </Card>
         ))}
       </View>
-      <Btn label={isBoss && firstTime ? 'Save phrases and see what I unlocked' : 'Save phrases and get my mission'} onPress={finish} />
+      <Card pad={18} radius={20} border={t.mint} borderWidth={2} style={{ gap: 8 }}>
+        <T size={12} w="bold" c={t.mintText}>
+          YOUR REAL-WORLD MISSION · +{XP.mission} XP WHEN DONE
+        </T>
+        <T size={18} w="bold">
+          {lesson.mission.title}
+        </T>
+        <T size={14} lh={1.5}>
+          {lesson.mission.task}
+        </T>
+        <T size={13} c={t.ink2} lh={1.5}>
+          Easier version: {lesson.mission.easier}
+        </T>
+        <T size={12} c={t.ink3} lh={1.5}>
+          Do it in the next few days. Your coach will remind you on the Coach tab and ask how it went. Never record the other person.
+        </T>
+      </Card>
+      {accentPractice ? (
+        <Card onPress={() => router.push(`/accent?lesson=${id}`)} label="Practice the sounds in this lesson">
+          <T size={14} w="bold" c={t.grapeText}>
+            Accent practice
+          </T>
+          <T size={13} c={t.ink2} style={{ marginTop: 4 }}>
+            Say this lesson's phrases and see which words an American listener would catch.
+          </T>
+        </Card>
+      ) : null}
     </Screen>
   );
 }

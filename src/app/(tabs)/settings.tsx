@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { Noise } from '@/content';
-import { useServerAi } from '@/ai/cohere';
+import { useServerAi } from '@/ai/client';
+import { deleteAccount, signOut } from '@/auth/session';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
 import { Eyebrow, H1, Screen, T } from '@/ui/kit';
@@ -18,6 +19,7 @@ export default function Settings() {
   const router = useRouter();
   const s = useApp();
   const serverAi = useServerAi((x) => x.ready);
+  const transcribe = useServerAi((x) => x.transcribe);
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState('');
 
@@ -79,9 +81,10 @@ export default function Settings() {
       <View style={{ marginTop: 10 }}>
         <Eyebrow>COACH</Eyebrow>
       </View>
-      <Item label="AI coach (Cohere)" value={s.cohereKey ? `Connected · key ends ${s.cohereKey.slice(-4)}` : serverAi ? 'Connected · key from .env' : 'Enter API key'} onPress={() => router.push('/ai-key')} />
+      <Item label="AI coach" value={serverAi ? (transcribe ? 'Live · full speech analysis' : 'Live') : 'Offline · guided script'} onPress={() => {}} />
       <Item label="Coach voice" value={s.voice} onPress={() => router.push('/voice?edit=1')} />
-      <Item label="Talk mode" value={s.mode} onPress={() => s.set({ mode: s.mode === 'Hands-free' ? 'Push-to-talk' : 'Hands-free' })} />
+      <Item label="Hold-to-talk by default" value={s.mode === 'Push-to-talk' ? 'On' : 'Off (hands-free)'} onPress={() => s.set({ mode: s.mode === 'Hands-free' ? 'Push-to-talk' : 'Hands-free' })} />
+      <Item label="American accent practice" value={s.accentPractice ? 'On' : 'Off'} onPress={() => s.set({ accentPractice: !s.accentPractice })} />
       <Item label="Background noise" value={cap(s.noise)} onPress={() => s.set({ noise: cycle(NOISES, s.noise) })} />
 
       <View style={{ marginTop: 10 }}>
@@ -89,27 +92,28 @@ export default function Settings() {
       </View>
       <Item label="Profile" value={`${s.profile.name} · ${s.profile.role}`} onPress={() => router.push('/about?edit=1')} />
       <Item label="Daily reminder" value={s.reminder} onPress={() => s.set({ reminder: cycle(REMINDERS, s.reminder) })} />
-      <Item label="Retake the check-in" value="About 8 min" onPress={() => router.push('/diagnostic')} />
+      <Item label="Retake the check-in" value="Quick chat" onPress={() => router.push('/diagnostic')} />
+      <Item label="Session history" onPress={() => router.push('/history')} />
 
       <View style={{ marginTop: 10 }}>
         <Eyebrow>PRIVACY</Eyebrow>
       </View>
       <Item label="Download my data" onPress={download} />
       <Item
-        label={confirm ? 'Tap again to delete everything' : 'Delete my data'}
+        label={confirm ? 'Tap again to delete everything' : s.guest ? 'Delete my data' : 'Delete my account and data'}
         value={confirm ? 'This cannot be undone' : undefined}
         color={t.danger}
         onPress={() => {
           if (!confirm) return setConfirm(true);
-          s.deleteAll();
-          router.replace('/');
+          deleteAccount().finally(() => router.replace('/'));
         }}
       />
       {confirm ? <Item label="Keep my data" onPress={() => setConfirm(false)} /> : null}
+      <Item label="Account" value={s.guest ? 'Guest on this device' : s.email || 'Signed in'} onPress={() => (s.guest ? router.push('/login?upgrade=1') : undefined)} />
       <Item
-        label="Sign out"
-        onPress={() => {
-          s.set({ signedIn: false });
+        label={s.guest ? 'Leave guest mode' : 'Sign out'}
+        onPress={async () => {
+          await signOut();
           router.replace('/login');
         }}
       />
@@ -119,7 +123,7 @@ export default function Settings() {
         </T>
       ) : null}
       <T size={12} c={t.ink3} style={{ marginTop: 8 }} lh={1.5}>
-        Everything is stored on this device. If you add a Cohere key, the text of your role-plays is sent to Cohere to write the coach's replies. Reminders are saved here and will start working once notifications are connected.
+        {s.guest ? 'As a guest, everything is stored on this device only.' : 'Your progress is saved to your account so it follows you to any device.'} To write the coach's replies, the text of your conversations is sent to our AI provider; when full speech analysis is on, the audio of your replies is sent too, to count pauses and filler words. Neither is used to train models by us. Reminders are saved here and will start working once notifications are connected.
       </T>
     </Screen>
   );

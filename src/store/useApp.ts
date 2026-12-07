@@ -8,7 +8,7 @@ import { DAY, dayKey, missionKind, REVIEW_DAYS, weekKey, XP } from '@/game/rules
 export type Session = {
   id: string;
   at: number;
-  kind: 'diagnostic' | 'lesson' | 'boss' | 'free';
+  kind: 'diagnostic' | 'lesson' | 'boss' | 'free' | 'practice';
   title: string;
   lessonId?: string;
   turns: Turn[];
@@ -19,7 +19,11 @@ export type Session = {
   best?: string;
   /** Feedback wording written by the AI coach. The numbers behind it are still computed in code. */
   notes?: { well: string; next: string };
+  /** A lesson the coach recommended at the end of a chat. */
+  recommended?: string;
 };
+
+export type AccentTry = { at: number; phrase: string; heard: string; score: number };
 
 export type Phrase = { text: string; lessonId: string; due: number; step: number };
 
@@ -62,8 +66,14 @@ type Data = {
   phrases: Phrase[];
   badges: Record<string, number>;
   askBacks: number;
-  /** The user's own Cohere API key. Kept on this device only. */
-  cohereKey: string;
+  /** Day key until which a mission reminder is snoozed ("Not yet"). */
+  missionSnooze: Record<string, string>;
+  /** Optional American accent practice. */
+  accentPractice: boolean;
+  accentLog: AccentTry[];
+  /** Signed-in account id (Supabase), or '' for a guest on this device. */
+  userId: string;
+  guest: boolean;
 };
 
 type Actions = {
@@ -71,11 +81,13 @@ type Actions = {
   setProfile: (patch: Partial<Profile>) => void;
   setAvatar: (patch: Partial<Avatar>) => void;
   /** Scores a finished conversation in code, stores it and returns it. */
-  addSession: (input: { kind: Session['kind']; title: string; lessonId?: string; turns: Turn[]; felt: number | null }) => Session;
+  addSession: (input: { kind: Session['kind']; title: string; lessonId?: string; turns: Turn[]; felt: number | null; recommended?: string }) => Session;
   setFelt: (sessionId: string, felt: number) => void;
   setNotes: (sessionId: string, notes: { well: string; next: string }) => void;
   completeLesson: (lessonId: string) => { xp: number; first: boolean };
   completeMission: (lessonId: string) => { leveledUp: boolean };
+  snoozeMission: (lessonId: string) => void;
+  addAccentTry: (t: AccentTry) => void;
   reviewPhrase: (text: string, remembered: boolean) => void;
   finishReview: () => void;
   touchStreak: () => void;
@@ -107,7 +119,11 @@ const initial: Data = {
   phrases: [],
   badges: {},
   askBacks: 0,
-  cohereKey: '',
+  missionSnooze: {},
+  accentPractice: false,
+  accentLog: [],
+  userId: '',
+  guest: false,
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -125,11 +141,11 @@ export const useApp = create<Data & Actions>()(
       setProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
       setAvatar: (patch) => set((s) => ({ avatar: { ...s.avatar, ...patch } })),
 
-      addSession: ({ kind, title, lessonId, turns, felt }) => {
+      addSession: ({ kind, title, lessonId, turns, felt, recommended }) => {
         const s = get();
         const kpis = computeKpis(turns);
         const groups = scoreGroups(kpis, felt);
-        const session: Session = { id: uid(), at: Date.now(), kind, title, lessonId, turns, kpis, groups, ci: confidenceIndex(groups), felt };
+        const session: Session = { id: uid(), at: Date.now(), kind, title, lessonId, turns, kpis, groups, ci: confidenceIndex(groups), felt, recommended };
 
         // Personal best: compare with the user's own record, never with other people.
         const earlier = s.sessions.map((x) => x.kpis.latencyS).filter((x): x is number => x != null);
@@ -140,7 +156,7 @@ export const useApp = create<Data & Actions>()(
         const badges = { ...s.badges };
         const now = Date.now();
         const last = s.sessions[s.sessions.length - 1];
-        if ((kind === 'lesson' || kind === 'boss') && !badges.first_words) badges.first_words = now;
+        if ((kind === 'lesson' || kind === 'boss' || kind === 'practice') && !badges.first_words) badges.first_words = now;
         if (last && now - last.at >= 7 * DAY && !badges.comeback) badges.comeback = now;
         if (kpis.latencyS != null && kpis.latencyS < 1 && kpis.turns >= 3 && !badges.fast_responder) badges.fast_responder = now;
         const askBacks = s.askBacks + turns.filter((t) => t.askBackNatural !== false && asksBack(t.user)).length;
@@ -198,6 +214,10 @@ export const useApp = create<Data & Actions>()(
         return { leveledUp: !!findLesson(lessonId)?.isBoss };
       },
 
+      snoozeMission: (lessonId) => set((s) => ({ missionSnooze: { ...s.missionSnooze, [lessonId]: dayKey(Date.now() + DAY) } })),
+
+      addAccentTry: (t) => set((s) => ({ accentLog: [...s.accentLog.slice(-199), t], days: markDay(s.days) })),
+
       reviewPhrase: (text, remembered) =>
         set((s) => ({
           phrases: s.phrases.map((p) => {
@@ -225,9 +245,14 @@ export const useApp = create<Data & Actions>()(
     }),
     {
       name: 'convoconfidence-v1',
+      version: 2,
+      migrate: (old: any) => {
+        const { cohereKey: _drop, ...rest } = old ?? {};
+        return { ...initial, ...rest, mode: 'Hands-free' } as any;
+      },
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => {
-        const { set: _a, setProfile: _b, setAvatar: _c, addSession: _d, setFelt: _e, setNotes: _l, completeLesson: _f, completeMission: _g, reviewPhrase: _h, finishReview: _i, touchStreak: _j, deleteAll: _k, ...data } = s;
+        const { set: _a, setProfile: _b, setAvatar: _c, addSession: _d, setFelt: _e, setNotes: _l, completeLesson: _f, completeMission: _g, snoozeMission: _m, addAccentTry: _n, reviewPhrase: _h, finishReview: _i, touchStreak: _j, deleteAll: _k, ...data } = s;
         return data;
       },
     },

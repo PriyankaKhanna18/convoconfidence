@@ -4,6 +4,7 @@ import { Pressable } from 'react-native';
 import { findLesson } from '@/content';
 import { useTheme } from '@/theme/useTheme';
 import { Btn, Card, Eyebrow, Screen, T } from '@/ui/kit';
+import { LessonHeader } from '@/ui/nav';
 
 export default function Quiz() {
   const t = useTheme();
@@ -23,15 +24,16 @@ export default function Quiz() {
     <Screen
       footer={
         <Btn
-          label={last ? 'Go to role-play' : 'Next question'}
+          label={last ? 'Start the role-play' : 'Next question'}
           disabled={pick == null}
           onPress={() => {
-            if (last) return router.replace(`/lesson/${id}/roleplay`);
+            if (last) return router.push(`/lesson/${id}/roleplay`);
             setN(n + 1);
             setPick(null);
           }}
         />
       }>
+      <LessonHeader step={1} title={ref.lesson.title} />
       <Eyebrow>
         QUICK QUIZ · {n + 1} OF {quiz.length}
       </Eyebrow>

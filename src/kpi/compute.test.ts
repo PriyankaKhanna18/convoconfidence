@@ -94,11 +94,27 @@ test('Confidence Index matches the hand calculation', () => {
   assert.equal(confidenceIndex(g), 62);
 });
 
-test('typed turns never count toward speech rate or pauses', () => {
-  const k = computeKpis([{ coach: 'Hi', user: 'Good, you?', latencyMs: 900, durationMs: 0, pausesMs: [], typed: true }]);
+test('typed turns never count toward timing KPIs', () => {
+  const k = computeKpis([{ coach: 'Hi', user: 'Good, you?', latencyMs: 900, durationMs: 0, pausesMs: [], typed: true, timing: 'typed', transcript: 'typed' }]);
   assert.equal(k.speechRateWpm, null);
   assert.equal(k.pausesPer100, null);
-  assert.equal(k.latencyS, 0.9);
+  assert.equal(k.latencyS, null);
+});
+
+test('recogniser-estimated timing is left out; audio timing counts', () => {
+  const k = computeKpis([
+    { coach: 'Hi', user: 'Pretty good thanks', latencyMs: 2500, durationMs: 1500, pausesMs: [], timing: 'recognizer', transcript: 'browser' },
+    { coach: 'Nice', user: 'Yeah it was fun', latencyMs: 700, durationMs: 1200, pausesMs: [300], timing: 'audio', transcript: 'browser' },
+  ]);
+  assert.equal(k.latencyS, 0.7);
+  assert.equal(k.pausesPer100, 25); // 1 pause in 4 timed words
+});
+
+test('fillers are only counted from transcripts that keep them', () => {
+  const browser = computeKpis([{ coach: 'Hi', user: 'I went to the store', latencyMs: 500, durationMs: 1000, pausesMs: [], timing: 'audio', transcript: 'browser' }]);
+  assert.equal(browser.fillersPer100, null);
+  const whisper = computeKpis([{ coach: 'Hi', user: 'Um I went to the uh store', latencyMs: 500, durationMs: 1000, pausesMs: [], timing: 'audio', transcript: 'whisper' }]);
+  assert.equal(whisper.fillersPer100, 28.6); // 2 of 7
 });
 
 test('missing parts are re-weighted, and empty sessions have no index', () => {

@@ -18,7 +18,7 @@ function strengthLine(key: GroupKey, k: Kpis): string {
     case 'responsiveness':
       return k.latencyS != null ? `Quick to reply (${k.latencyS.toFixed(1)} s)` : 'Quick to reply';
     case 'breakdown':
-      return k.fillersPer100 <= TARGETS.fillersPer100 ? 'Few filler words' : 'Clear, steady pace';
+      return (k.fillersPer100 ?? 0) <= TARGETS.fillersPer100 ? 'Few filler words' : 'Clear, steady pace';
     case 'repair':
       return 'Few restarts or corrections';
     case 'interaction':
@@ -33,7 +33,7 @@ function focusLine(key: GroupKey, k: Kpis): string {
     case 'responsiveness':
       return k.latencyS != null ? `Start replies faster (${k.latencyS.toFixed(1)} s)` : 'Start replies faster';
     case 'breakdown':
-      return k.fillersPer100 > TARGETS.fillersPer100 ? `Fewer filler words (${k.fillersPer100} per 100)` : 'Shorter pauses mid-sentence';
+      return (k.fillersPer100 ?? 0) > TARGETS.fillersPer100 ? `Fewer filler words (${k.fillersPer100} per 100)` : 'Shorter pauses mid-sentence';
     case 'repair':
       return `Fewer restarts (${k.repairsPer100} per 100 words)`;
     case 'interaction':
@@ -88,7 +88,7 @@ export function debriefNotes(g: GroupScores, k: Kpis, example?: string) {
   };
   const next: Record<string, string> = {
     responsiveness: `you took about ${k.latencyS?.toFixed(1) ?? '2'} seconds to start. A quick opener like "Oh, nice!" buys time while you think.`,
-    breakdown: k.fillersPer100 > TARGETS.fillersPer100 ? `fillers came up ${k.fillersPer100} times per 100 words. A short silent pause sounds more confident than "um".` : 'some pauses landed mid-sentence. Try finishing the phrase, then pausing.',
+    breakdown: (k.fillersPer100 ?? 0) > TARGETS.fillersPer100 ? `fillers came up ${k.fillersPer100} times per 100 words. A short silent pause sounds more confident than "um".` : 'some pauses landed mid-sentence. Try finishing the phrase, then pausing.',
     repair: 'you restarted a few sentences. Slow down the first three words and the rest follows.',
     interaction:
       k.askBackRate != null && k.askBackRate < 0.5

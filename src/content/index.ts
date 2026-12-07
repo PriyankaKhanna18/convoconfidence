@@ -54,5 +54,18 @@ export function lessonTag(ref: LessonRef): string {
     : `LEVEL ${ref.level.n} · UNIT ${ref.unitIndex + 1} · LESSON ${ref.lessonIndex + 1}`;
 }
 
-export type DiagPart = { key: string; label: string; noise: Noise; cue?: string; proOnly?: boolean; lines: string[]; askBack: boolean[] };
-export const DIAGNOSTIC = diagnosticJson as unknown as { parts: DiagPart[]; selfRating: string[]; freeTalk: string[]; acks: string[] };
+export type DiagPart = {
+  key: string;
+  label: string;
+  noise: Noise;
+  speaker: string;
+  cue?: string;
+  proOnly?: boolean;
+  opener: string;
+  goals: string[];
+  fallback: string[];
+  minTurns: number;
+  maxTurns: number;
+  askBack: boolean;
+};
+export const DIAGNOSTIC = diagnosticJson as unknown as { parts: DiagPart[]; selfRating: string[]; acks: string[] };

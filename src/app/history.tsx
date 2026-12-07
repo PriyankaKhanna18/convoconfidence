@@ -4,8 +4,9 @@ import { View } from 'react-native';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
 import { Btn, Card, ChatBubble, H1, Row, Screen, T } from '@/ui/kit';
+import { TopBar } from '@/ui/nav';
 
-const KIND = { diagnostic: 'Check-in', lesson: 'Lesson', boss: 'Boss battle', free: 'Coach chat' };
+const KIND = { diagnostic: 'Check-in', lesson: 'Lesson', boss: 'Boss battle', free: 'Coach chat', practice: 'Practice' };
 
 export default function History() {
   const t = useTheme();
@@ -17,7 +18,7 @@ export default function History() {
 
   return (
     <Screen gap={12} top={16}>
-      <Btn label="Back" kind="ghost" height={44} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      <TopBar />
       <H1>Session history</H1>
       {list.length === 0 ? <T c={t.ink2}>Your conversations will appear here with their transcripts.</T> : null}
       {list.map((s) => {
@@ -51,7 +52,7 @@ export default function History() {
                 <Row wrap gap={6}>
                   {[
                     s.kpis.latencyS != null ? `Reply ${s.kpis.latencyS.toFixed(1)} s` : null,
-                    `Fillers ${s.kpis.fillersPer100}/100`,
+                    s.kpis.fillersPer100 == null ? "Fillers: not measured" : `Fillers ${s.kpis.fillersPer100}/100`,
                     s.kpis.askBackRate != null ? `Asked back ${Math.round(s.kpis.askBackRate * 100)}%` : null,
                     s.kpis.speechRateWpm != null ? `${s.kpis.speechRateWpm} wpm` : null,
                   ]

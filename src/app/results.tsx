@@ -1,5 +1,5 @@
 import { Redirect, useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { LEVELS } from '@/content';
 import { focusAreas, GROUPS, pathAdvice, strengths } from '@/kpi/insights';
@@ -7,18 +7,67 @@ import { useApp } from '@/store/useApp';
 import { accent } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Bar, Btn, Card, Eyebrow, Row, Screen, T } from '@/ui/kit';
+import { buildBrief } from '@/coach/brief';
+import { CoachAvatar } from '@/ui/CoachAvatar';
+import { speak } from '@/voice/speech';
+import { praiseFacts, praiseLine } from '@/kpi/praise';
 
 export default function Results() {
   const t = useTheme();
   const router = useRouter();
-  const { sessions, baselineId, placement, set } = useApp();
+  const app = useApp();
+  const { sessions, baselineId, placement, set, voice, profile } = app;
   const base = sessions.find((s) => s.id === baselineId);
-  if (!base) return <Redirect href="/diagnostic" />;
+  const brief = buildBrief(app);
+  const [talking, setTalking] = useState(false);
+  const cancel = useRef(() => {});
   const level = LEVELS[placement - 1];
+  const fs = base ? praiseFacts(base.turns) : [];
+  const summary = base
+    ? [
+        `Great work, ${profile.name || 'friend'}! ${praiseLine(fs)}`,
+        `You're starting at Level ${placement}, ${level.name}.`,
+        brief.tip ? `The one thing we'll work on first: ${brief.tip.tip}` : '',
+        `I'd start with "${brief.next.title}".`,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+  useEffect(() => () => cancel.current(), []);
+  if (!base) return <Redirect href="/diagnostic" />;
+  const hear = () => {
+    cancel.current();
+    setTalking(true);
+    cancel.current = speak(summary, voice, () => setTalking(false));
+  };
+  const start = (lessonId?: string) => {
+    cancel.current();
+    set({ onboarded: true });
+    router.replace('/(tabs)');
+    if (lessonId) setTimeout(() => router.push(`/lesson/${lessonId}`), 0);
+  };
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <Btn label={`Start "${brief.next.title}" now`} onPress={() => start(brief.next.id)} />
+          <Btn label="Go to my home screen" kind="outline" height={50} onPress={() => start()} />
+        </>
+      }>
       <Eyebrow>YOUR CHECK-IN RESULTS</Eyebrow>
+      <Card pad={16} radius={20} border={t.brand} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+        <CoachAvatar state={talking ? 'speaking' : 'idle'} speaking={talking} size={64} onPress={hear} label="Hear your coach's summary" />
+        <View style={{ flex: 1, gap: 4 }}>
+          <T size={12} w="bold" c={t.brandText}>
+            FROM YOUR COACH
+          </T>
+          <T size={14} lh={1.5}>
+            {summary}
+          </T>
+          <Btn label={talking ? 'Playing...' : 'Hear it'} kind="ghost" height={32} onPress={hear} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+        </View>
+      </Card>
       <Card pad={22} radius={24} border={t.sky} borderWidth={2} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View>
           <T size={13} c={t.ink2}>
@@ -86,13 +135,6 @@ export default function Results() {
           You typed your replies, so pace and pauses could not be measured. Retake the check-in by voice any time from Settings.
         </T>
       ) : null}
-      <Btn
-        label="Start my path"
-        onPress={() => {
-          set({ onboarded: true });
-          router.replace('/(tabs)');
-        }}
-      />
     </Screen>
   );
 }

@@ -2,12 +2,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useRef } from "react";
 import { Animated, Easing, View } from "react-native";
 import { findLesson, LEVELS } from "@/content";
-import { currentLevel, DAY, dayKey, nextLesson, XP } from "@/game/rules";
+import { currentLevel, nextLesson, XP } from "@/game/rules";
 import { useApp } from "@/store/useApp";
 import { useTheme } from "@/theme/useTheme";
 import { AvatarSvg } from "@/ui/AvatarSvg";
 import { Btn, Eyebrow, Pill, Screen, T } from "@/ui/kit";
 import { useReduceMotion } from "@/ui/Orb";
+import { goHome } from "@/ui/nav";
 
 const UNLOCKS: Record<number, string> = {
   2: "a new hair style",
@@ -77,10 +78,11 @@ function Confetti() {
 export default function LevelUp() {
   const t = useTheme();
   const router = useRouter();
-  const { level, from, mission } = useLocalSearchParams<{
+  const { level, mission, done: doneId } = useLocalSearchParams<{
     level?: string;
     from?: string;
     mission?: string;
+    done?: string;
   }>();
   const xp = useApp((s) => s.xp);
   const placement = useApp((s) => s.placement);
@@ -92,6 +94,8 @@ export default function LevelUp() {
   const missionTitle = mission
     ? findLesson(mission)?.lesson.mission.title
     : undefined;
+  const finished = doneId ? findLesson(doneId) : undefined;
+  const isDone = !isLevel && !!finished;
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -106,7 +110,7 @@ export default function LevelUp() {
           }}
         >
           <Eyebrow c={t.lemonText}>
-            {isLevel ? "BOSS BATTLE PASSED" : "MISSION COMPLETE"}
+            {isLevel ? "BOSS BATTLE PASSED" : isDone ? "LESSON COMPLETE" : "MISSION COMPLETE"}
           </Eyebrow>
           <View
             style={{
@@ -121,11 +125,13 @@ export default function LevelUp() {
             <AvatarSvg size={200} ring={t.lemon} ringWidth={4} cheer />
           </View>
           <T size={36} w="bold" center lh={1.1} accessibilityRole="header">
-            {isLevel ? `Level ${n} unlocked!` : `+${XP.mission} XP`}
+            {isLevel ? `Level ${n} unlocked!` : isDone ? "Nice work!" : `+${XP.mission} XP`}
           </T>
           <T size={16} c={t.ink2} center>
             {isLevel
               ? `${LEVELS[n - 1].name} is open. +${XP.boss} XP`
+              : isDone
+                ? `You finished "${finished!.lesson.title}". Your mission is waiting on the Coach tab: ${finished!.lesson.mission.title.toLowerCase()}.`
               : missionTitle
                 ? `You did it for real: ${missionTitle.toLowerCase()}.`
                 : "You took it into the real world."}
@@ -135,33 +141,17 @@ export default function LevelUp() {
             c={t.mintText}
           />
         </View>
-        {isLevel && from ? (
+        <View style={{ gap: 8 }}>
           <Btn
-            label="Get my mission"
+            label={`Next lesson: ${next.title}`}
             kind="lemon"
-            onPress={() => router.replace(`/lesson/${from}/mission`)}
+            onPress={() => {
+              set({ remindDay: "" });
+              router.replace(`/lesson/${next.id}`);
+            }}
           />
-        ) : (
-          <View style={{ gap: 8 }}>
-            <Btn
-              label="Next lesson"
-              kind="lemon"
-              onPress={() => {
-                set({ remindDay: "" });
-                router.replace(`/lesson/${next.id}`);
-              }}
-            />
-            <Btn
-              label="Remind me tomorrow"
-              kind="outline"
-              height={50}
-              onPress={() => {
-                set({ remindDay: dayKey(Date.now() + DAY) });
-                router.replace("/(tabs)");
-              }}
-            />
-          </View>
-        )}
+          <Btn label="Back to home" kind="outline" height={50} onPress={() => goHome(router)} />
+        </View>
       </Screen>
     </View>
   );

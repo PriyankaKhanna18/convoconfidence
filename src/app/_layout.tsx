@@ -11,7 +11,8 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { probeServerAi } from '@/ai/cohere';
+import { probeServerAi } from '@/ai/client';
+import { restoreSession } from '@/auth/session';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
 
@@ -36,10 +37,15 @@ export default function RootLayout() {
     if (hydrated) useApp.getState().touchStreak();
   }, [hydrated]);
 
-  // Live replies switch on by themselves when the server holds a Cohere key.
+  // Live replies switch on by themselves when the server holds an AI key.
   useEffect(() => {
     probeServerAi();
   }, []);
+
+  // Restore a signed-in account (and finish a Google sign-in redirect).
+  useEffect(() => {
+    if (hydrated) restoreSession().catch(() => {});
+  }, [hydrated]);
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {

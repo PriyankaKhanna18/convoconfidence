@@ -5,6 +5,7 @@ import { findLesson, lessonTag } from '@/content';
 import { XP } from '@/game/rules';
 import { useTheme } from '@/theme/useTheme';
 import { Btn, Card, Eyebrow, Row, Screen, T } from '@/ui/kit';
+import { LessonHeader } from '@/ui/nav';
 
 export default function LessonIntro() {
   const t = useTheme();
@@ -21,12 +22,12 @@ export default function LessonIntro() {
       footer={
         <>
           <T size={13} c={t.ink3} center>
-            Quick quiz, role-play, debrief, then your mission · +{isBoss ? XP.boss : XP.lesson} XP
+            Learn, a quick quiz, a voice role-play, then feedback and a real-world mission · +{isBoss ? XP.boss : XP.lesson} XP
           </T>
           <Btn label={isBoss ? 'Start boss battle' : 'Start lesson'} kind={isBoss ? 'lemon' : 'brand'} onPress={() => router.push(`/lesson/${id}/quiz`)} />
         </>
       }>
-      <Btn label="Back" kind="ghost" height={44} onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      <LessonHeader step={0} confirm={false} />
       <Eyebrow c={isBoss ? t.lemonText : t.skyText}>{lessonTag(ref)}</Eyebrow>
       <T size={30} w="bold" accessibilityRole="header">
         {lesson.title}

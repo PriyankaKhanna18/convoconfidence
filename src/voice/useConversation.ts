@@ -1,31 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { aiSource, coachLine, Scene } from '@/ai/cohere';
-import type { Noise } from '@/content';
+import { transcribeTurn, useServerAi } from '@/ai/client';
+import { Line, nextLine } from '@/convo/director';
+import type { Plan } from '@/convo/plan';
 import type { Turn } from '@/kpi/compute';
+import { praiseFacts } from '@/kpi/praise';
 import { useApp } from '@/store/useApp';
-import { listen, quieter, speak, startNoise, stopNoise, sttSupported } from './speech';
+import { openMic, pausesOf } from './mic';
+import { canHear, Heard, listen, quieter, speak, startNoise, stopNoise } from './speech';
 
 export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking';
 export type Bubble = { who: 'coach' | 'user'; text: string };
 
 type Options = {
-  /** What the coach (or the character it plays) says, in order. The user answers each line. */
-  lines: string[];
-  askBack?: boolean[];
-  noise?: Noise;
-  /** When set and a Cohere key is saved, the coach's replies are written live instead of read from the script. */
-  ai?: Scene;
-  onDone: (turns: Turn[]) => void;
+  plan: Plan;
+  /** Called once with every user turn when the conversation ends (naturally or early). */
+  onDone: (turns: Turn[], extra: { recommended?: string }) => void;
 };
 
 /**
- * Runs one voice conversation: the coach speaks a line, the user answers, and
- * every user turn is timed so the KPIs can be computed afterwards.
+ * Runs one voice conversation the way a voice assistant does: the coach speaks,
+ * listens hands-free, and answers what the learner actually said. The plan's
+ * segments set the goals; the director (AI, or a script as fallback) writes
+ * each line. Every user turn is timed from the microphone signal for the KPIs.
  */
-export function useConversation({ lines, askBack, noise = 'off', ai, onDone }: Options) {
-  const mode = useApp((s) => s.mode);
+export function useConversation({ plan, onDone }: Options) {
   const voice = useApp((s) => s.voice);
   const maxNoise = useApp((s) => s.noise);
+  const mode = useApp((s) => s.mode);
+  const setApp = useApp((s) => s.set);
+  const ptt = mode === 'Push-to-talk';
 
   const [state, setState] = useState<OrbState>('idle');
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -33,139 +36,270 @@ export function useConversation({ lines, askBack, noise = 'off', ai, onDone }: O
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState('');
+  const [segIdx, setSegIdx] = useState(0);
+  const [turnCount, setTurnCount] = useState(0);
+  const [speaking, setSpeaking] = useState(false);
+  const [heardSpeech, setHeardSpeech] = useState(false);
 
-  const r = useRef({ idx: 0, turns: [] as Turn[], coachEndAt: 0, cancelSpeak: () => {}, stopListen: () => {}, alive: true, state: 'idle' as OrbState, finished: false, spoken: [] as string[] });
-  const live = useRef({ lines, askBack, onDone, mode, voice, ai });
-  live.current = { lines, askBack, onDone, mode, voice, ai };
+  const r = useRef({
+    seg: 0,
+    inSeg: 0,
+    lines: [] as Line[],
+    turns: [] as Turn[],
+    pending: [] as Promise<void>[],
+    coachEndAt: 0,
+    lastCoach: '',
+    cancelSpeak: () => {},
+    stopListen: () => {},
+    alive: true,
+    state: 'idle' as OrbState,
+    finished: false,
+    closing: false,
+    recommended: undefined as string | undefined,
+    discard: false,
+  });
+  const live = useRef({ plan, onDone, voice, ptt, maxNoise });
+  live.current = { plan, onDone, voice, ptt, maxNoise };
 
   const go = (next: OrbState) => {
     r.current.state = next;
     setState(next);
   };
 
-  const beginListening = useCallback(() => {
-    if (!sttSupported() || r.current.finished) return;
-    setInterim('');
-    setError('');
-    go('listening');
-    r.current.stopListen = listen({
-      silenceMs: live.current.mode === 'Hands-free' ? 1900 : 0,
-      onInterim: (t) => r.current.alive && setInterim(t),
-      onError: (code) => {
-        if (!r.current.alive) return;
-        setError(code === 'not-allowed' || code === 'service-not-allowed' ? 'Microphone access is off. Allow it in your browser, or type your reply below.' : 'I could not hear that. Tap the orb to try again, or type your reply.');
-      },
-      onEnd: (heard) => {
-        if (!r.current.alive) return;
-        setInterim('');
-        if (!heard.text) return go('idle');
-        record({
-          user: heard.text,
-          latencyMs: heard.firstWordAt == null || !r.current.coachEndAt ? null : Math.max(0, heard.firstWordAt - r.current.coachEndAt),
-          durationMs: heard.durationMs,
-          pausesMs: heard.pausesMs,
-        });
-      },
-    });
-  }, []);
-
-  const say = useCallback(
-    (i: number, override?: string) => {
-      const text = override || live.current.lines[i];
-      r.current.spoken[i] = text;
-      setBubbles((b) => [...b, { who: 'coach', text }]);
-      go('speaking');
-      r.current.cancelSpeak = speak(text, live.current.voice, () => {
-        if (!r.current.alive) return;
-        r.current.coachEndAt = Date.now();
-        if (live.current.mode === 'Hands-free' && sttSupported()) beginListening();
-        else go('idle');
-      });
-    },
-    [beginListening],
-  );
-
-  const record = (t: Pick<Turn, 'user' | 'latencyMs' | 'durationMs' | 'pausesMs' | 'typed'>) => {
-    const i = r.current.idx;
-    r.current.turns.push({ coach: r.current.spoken[i] ?? live.current.lines[i], askBackNatural: live.current.askBack ? live.current.askBack[i] !== false : true, ...t });
-    setBubbles((b) => [...b, { who: 'user', text: t.user }]);
-    r.current.idx = i + 1;
-    go('thinking');
-    const next = r.current.idx;
-    const more = next < live.current.lines.length;
-    const pause = new Promise<void>((done) => setTimeout(done, 650));
-    // With a Cohere key the next line answers what was just said; any failure falls back to the script.
-    const written =
-      more && live.current.ai && aiSource()
-        ? coachLine(live.current.ai, r.current.turns, live.current.lines[next]).catch(() => undefined)
-        : Promise.resolve(undefined);
-    Promise.all([written, pause]).then(([line]) => {
-      if (!r.current.alive || r.current.finished || r.current.idx !== next) return;
-      if (more) return say(next, line);
-      r.current.finished = true;
-      setFinished(true);
-      go('idle');
-      stopNoise();
-      live.current.onDone(r.current.turns);
-    });
-  };
-
-  const start = useCallback(() => {
-    if (started) return;
-    setStarted(true);
-    startNoise(quieter(noise, maxNoise));
-    say(0);
-  }, [started, noise, maxNoise, say]);
-
-  /** Tap: start, begin talking, finish talking, or interrupt the coach. */
-  const tapOrb = useCallback(() => {
-    if (r.current.finished) return;
-    if (!started) return start();
-    const s = r.current.state;
-    if (s === 'listening') return r.current.stopListen();
-    if (s === 'speaking') {
-      r.current.cancelSpeak();
-      r.current.coachEndAt = Date.now();
-      return sttSupported() ? beginListening() : go('idle');
-    }
-    if (s === 'idle') beginListening();
-  }, [started, start, beginListening]);
-
-  const pressIn = useCallback(() => {
-    if (r.current.finished || !started) return;
-    if (r.current.state === 'speaking') {
-      r.current.cancelSpeak();
-      r.current.coachEndAt = Date.now();
-    }
-    if (r.current.state !== 'listening' && r.current.state !== 'thinking') beginListening();
-  }, [started, beginListening]);
-
-  const pressOut = useCallback(() => {
-    if (r.current.state === 'listening') r.current.stopListen();
-  }, []);
-
-  const submitTyped = useCallback((text: string, firstKeyAt: number) => {
-    const clean = text.trim();
-    if (!clean || r.current.finished || r.current.state === 'thinking') return;
-    if (r.current.state === 'speaking') {
-      r.current.cancelSpeak();
-      r.current.coachEndAt = Date.now();
-    }
-    if (r.current.state === 'listening') r.current.stopListen();
-    record({ user: clean, latencyMs: r.current.coachEndAt ? Math.max(0, firstKeyAt - r.current.coachEndAt) : null, durationMs: 0, pausesMs: [], typed: true });
-  }, []);
-
-  /** Ends the conversation early and scores what was said so far. */
-  const endNow = useCallback(() => {
+  const finish = useCallback(async () => {
     if (r.current.finished) return;
     r.current.finished = true;
     r.current.cancelSpeak();
     r.current.stopListen();
     stopNoise();
     setFinished(true);
+    go('thinking');
+    // Wait (briefly) for any transcripts that keep fillers, so the KPIs use them.
+    await Promise.race([Promise.all(r.current.pending), new Promise((res) => setTimeout(res, 6000))]);
+    if (!r.current.alive) return;
     go('idle');
-    live.current.onDone(r.current.turns);
+    live.current.onDone(r.current.turns, { recommended: r.current.recommended });
   }, []);
+
+  /** Ends the turn a little later for people who pause to think. */
+  const silenceMs = () => {
+    const pauses = r.current.turns.flatMap((t) => t.pausesMs);
+    const long = pauses.filter((p) => p >= 1200).length;
+    return long >= 2 ? 2600 : 1900;
+  };
+
+  const beginListening = useCallback(() => {
+    if (r.current.finished || !canHear()) return go('idle');
+    setInterim('');
+    setError('');
+    setHeardSpeech(false);
+    go('listening');
+    r.current.stopListen = listen({
+      silenceMs: live.current.ptt ? 0 : silenceMs(),
+      noSpeechMs: live.current.ptt ? 0 : 15000,
+      onInterim: (t) => r.current.alive && setInterim(t),
+      onSpeechStart: () => r.current.alive && setHeardSpeech(true),
+      onError: (code) => {
+        if (!r.current.alive) return;
+        setError(
+          code === 'not-allowed' || code === 'service-not-allowed'
+            ? 'Microphone access is off. Allow it in your browser settings, or type your reply below.'
+            : code === 'no-mic'
+              ? 'No microphone found. You can type your reply below.'
+              : 'I could not hear that. Tap the coach to try again, or type your reply.',
+        );
+      },
+      onEnd: (heard) => {
+        if (!r.current.alive || r.current.finished) return;
+        setInterim('');
+        if (r.current.discard) {
+          r.current.discard = false;
+          return;
+        }
+        handleHeard(heard);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const say = useCallback(
+    (text: string, then: 'listen' | 'finish' = 'listen') => {
+      r.current.lastCoach = text;
+      r.current.lines.push({ who: 'coach', text, seg: r.current.seg });
+      setBubbles((b) => [...b, { who: 'coach', text }]);
+      go('speaking');
+      r.current.cancelSpeak = speak(
+        text,
+        live.current.voice,
+        () => {
+          if (!r.current.alive) return;
+          setSpeaking(false);
+          r.current.coachEndAt = Date.now();
+          if (then === 'finish') return finish();
+          if (!live.current.ptt) beginListening();
+          else go('idle');
+        },
+        { onStart: () => r.current.alive && setSpeaking(true) },
+      );
+    },
+    [beginListening, finish],
+  );
+
+  const respond = useCallback(async () => {
+    const plan = live.current.plan;
+    const seg = plan.segments[r.current.seg];
+    r.current.inSeg += 1;
+    go('thinking');
+    const segTurns = r.current.turns.filter((t) => t.segment === seg.key);
+    const facts = praiseFacts(segTurns, { phrases: seg.phrases, askBackNatural: seg.askBack });
+    // For the closing line, praise the whole conversation.
+    const isLast = r.current.seg === plan.segments.length - 1;
+    const allFacts = isLast ? praiseFacts(r.current.turns, { phrases: seg.phrases }) : facts;
+    const next = await nextLine(plan, r.current.seg, r.current.lines, r.current.inSeg, isLast ? allFacts : facts);
+    if (!r.current.alive || r.current.finished) return;
+    if (next.lesson) r.current.recommended = next.lesson;
+    if (next.done && isLast) {
+      r.current.closing = true;
+      return say(next.say, 'finish');
+    }
+    if (next.done) {
+      r.current.seg += 1;
+      r.current.inSeg = 0;
+      setSegIdx(r.current.seg);
+      startNoise(quieter(plan.segments[r.current.seg].noise, live.current.maxNoise));
+    }
+    say(next.say);
+  }, [say]);
+
+  const record = (turn: Turn, blob: Blob | null) => {
+    const i = r.current.turns.length;
+    r.current.turns.push(turn);
+    r.current.lines.push({ who: 'user', text: turn.user, seg: r.current.seg });
+    setBubbles((b) => [...b, { who: 'user', text: turn.user }]);
+    setTurnCount(r.current.turns.length);
+    // A transcript that keeps "um" and "uh" replaces the browser's text for the KPIs.
+    if (blob && useServerAi.getState().transcribe) {
+      const p = transcribeTurn(blob).then((res) => {
+        if (res?.text) r.current.turns[i] = { ...r.current.turns[i], user: res.text, transcript: 'whisper' };
+      });
+      r.current.pending.push(p.catch(() => {}));
+    }
+  };
+
+  const handleHeard = async (heard: Heard) => {
+    const plan = live.current.plan;
+    const seg = plan.segments[r.current.seg];
+    const a = heard.audio;
+    const spoke = !!a?.speechStartAt;
+    let text = heard.text;
+    let transcript: Turn['transcript'] = 'browser';
+    // No recogniser in this browser: the server transcribes the recording instead.
+    if (!text && spoke && a?.blob && useServerAi.getState().transcribe) {
+      go('thinking');
+      const res = await transcribeTurn(a.blob);
+      if (!r.current.alive || r.current.finished) return;
+      text = res?.text ?? '';
+      transcript = 'whisper';
+    }
+    if (!text.trim()) {
+      go('idle');
+      if (spoke) setError('I heard you but could not make out the words. Try again, or type your reply.');
+      return;
+    }
+    const turn: Turn = {
+      coach: r.current.lastCoach,
+      user: text.trim(),
+      latencyMs: a?.speechStartAt && r.current.coachEndAt ? Math.max(0, a.speechStartAt - r.current.coachEndAt) : null,
+      durationMs: a?.speechStartAt && a.speechEndAt ? Math.max(0, a.speechEndAt - a.speechStartAt) : 0,
+      pausesMs: a ? pausesOf(a.spans) : [],
+      timing: a ? 'audio' : 'recognizer',
+      transcript,
+      askBackNatural: seg.askBack,
+      segment: seg.key,
+    };
+    record(turn, transcript === 'browser' ? a?.blob ?? null : null);
+    respond();
+  };
+
+  const start = useCallback(() => {
+    if (r.current.state !== 'idle' || started) return;
+    setStarted(true);
+    // Ask for the microphone inside the tap, so browsers show the prompt.
+    openMic().catch(() => {});
+    const first = live.current.plan.segments[0];
+    startNoise(quieter(first.noise, live.current.maxNoise));
+    say(first.opener);
+  }, [started, say]);
+
+  /** Tap the coach: start, talk, finish talking, or interrupt. */
+  const tap = useCallback(() => {
+    if (r.current.finished) return;
+    if (!started) return start();
+    const s = r.current.state;
+    if (s === 'listening') return r.current.stopListen();
+    if (s === 'speaking') {
+      if (r.current.closing) return;
+      r.current.cancelSpeak();
+      setSpeaking(false);
+      r.current.coachEndAt = Date.now();
+      return beginListening();
+    }
+    if (s === 'idle') beginListening();
+  }, [started, start, beginListening]);
+
+  /** Push-to-talk: hold to talk, release to send. */
+  const pressIn = useCallback(() => {
+    if (r.current.finished || !started) return;
+    if (r.current.state === 'speaking' && !r.current.closing) {
+      r.current.cancelSpeak();
+      setSpeaking(false);
+      r.current.coachEndAt = Date.now();
+    }
+    if (r.current.state !== 'listening' && r.current.state !== 'thinking' && r.current.state !== 'speaking') beginListening();
+  }, [started, beginListening]);
+
+  const pressOut = useCallback(() => {
+    if (r.current.state === 'listening') r.current.stopListen();
+  }, []);
+
+  /** "I'm done": end the current turn now. */
+  const doneTalking = useCallback(() => {
+    if (r.current.state === 'listening') r.current.stopListen();
+  }, []);
+
+  const setPtt = useCallback(
+    (on: boolean) => {
+      setApp({ mode: on ? 'Push-to-talk' : 'Hands-free' });
+      live.current.ptt = on;
+      if (!on && r.current.state === 'idle' && started && !r.current.finished) beginListening();
+    },
+    [setApp, started, beginListening],
+  );
+
+  const submitTyped = useCallback(
+    (text: string) => {
+      const clean = text.trim();
+      if (!clean || r.current.finished || r.current.state === 'thinking') return;
+      if (r.current.state === 'speaking') {
+        if (r.current.closing) return;
+        r.current.cancelSpeak();
+        setSpeaking(false);
+      }
+      if (r.current.state === 'listening') {
+        // Throw away the open listening turn; the typed reply replaces it.
+        r.current.discard = true;
+        r.current.stopListen();
+      }
+      const seg = live.current.plan.segments[r.current.seg];
+      record(
+        { coach: r.current.lastCoach, user: clean, latencyMs: null, durationMs: 0, pausesMs: [], typed: true, timing: 'typed', transcript: 'typed', askBackNatural: seg.askBack, segment: seg.key },
+        null,
+      );
+      respond();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [respond],
+  );
 
   useEffect(() => {
     r.current.alive = true;
@@ -177,5 +311,31 @@ export function useConversation({ lines, askBack, noise = 'off', ai, onDone }: O
     };
   }, []);
 
-  return { state, bubbles, interim, started, finished, error, mode, canListen: sttSupported(), turnCount: r.current.turns.length, start, tapOrb, pressIn, pressOut, submitTyped, endNow };
+  const seg = plan.segments[segIdx];
+  return {
+    state,
+    bubbles,
+    interim,
+    started,
+    finished,
+    error,
+    ptt,
+    speaking,
+    heardSpeech,
+    canListen: canHear(),
+    turnCount,
+    segIdx,
+    segCount: plan.segments.length,
+    segment: seg,
+    start,
+    tap,
+    pressIn,
+    pressOut,
+    doneTalking,
+    setPtt,
+    submitTyped,
+    endNow: finish,
+  };
 }
+
+export type Convo = ReturnType<typeof useConversation>;

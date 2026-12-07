@@ -2,11 +2,14 @@
 // Cartesia through the app's server when a key is set, else the browser's voice.
 
 import type { Noise } from '@/content';
+import { openMic, startTurn, TurnAudio } from './mic';
 
 const w: any = typeof window !== 'undefined' ? window : undefined;
 const Recognition: any = w ? w.SpeechRecognition || w.webkitSpeechRecognition : undefined;
 
 export const sttSupported = () => !!Recognition;
+/** True when a turn can be heard at all: by the recogniser, or recorded for the server to transcribe. */
+export const canHear = () => !!Recognition || (!!w?.navigator?.mediaDevices?.getUserMedia && !!w?.MediaRecorder);
 export const ttsSupported = () => !!(w && w.speechSynthesis && w.SpeechSynthesisUtterance);
 
 const FEMALE = /samantha|ava|allison|susan|zira|aria|jenny|michelle|google us english|female|victoria|karen|nicky|flo|shelley|sandy|kathy|emma|joanna|salli/i;
@@ -100,158 +103,267 @@ if (w) cartesiaReady();
 
 // One shared player: once it has played after a tap, phones let it play again without one.
 let player: any;
-const clips = new Map<string, string>();
+const clips = new Map<string, Promise<string>>();
 
-async function clipUrl(text: string, pref: string, signal: AbortSignal): Promise<string> {
-  const id = `${pref}|${text}`;
+function clipUrl(text: string, pref: string, slow: boolean, signal?: AbortSignal): Promise<string> {
+  const id = `${pref}|${slow ? 's' : 'n'}|${text}`;
   const hit = clips.get(id);
   if (hit) return hit;
-  const res = await fetch('/api/voice', {
+  const p = fetch('/api/voice', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice: pref }),
+    body: JSON.stringify({ text, voice: pref, speed: slow ? 'slow' : undefined }),
     signal,
+  }).then(async (res) => {
+    if (!res.ok) throw new Error(`voice ${res.status}`);
+    return URL.createObjectURL(await res.blob());
   });
-  if (!res.ok) throw new Error(`voice ${res.status}`);
-  const url = URL.createObjectURL(await res.blob());
-  if (clips.size > 40) clips.clear();
-  clips.set(id, url);
-  return url;
+  p.catch(() => clips.delete(id));
+  if (clips.size > 60) clips.clear();
+  clips.set(id, p);
+  return p;
+}
+
+// Loudness of the coach's voice, for the avatar's mouth. Read from the audio
+// itself when the browser allows it, otherwise simulated while speaking.
+let outAnalyser: any;
+let outBuf: Float32Array<ArrayBuffer> | undefined;
+let speakingSince = 0;
+let speakingNow = false;
+
+function attachMeter() {
+  if (outAnalyser || !player) return;
+  const AC = w.AudioContext || w.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    if (ctx.state !== 'running') {
+      // A suspended context would silence the player, so leave it alone.
+      ctx.close?.();
+      return;
+    }
+    const src = ctx.createMediaElementSource(player);
+    outAnalyser = ctx.createAnalyser();
+    outAnalyser.fftSize = 512;
+    outBuf = new Float32Array(new ArrayBuffer(outAnalyser.fftSize * 4));
+    src.connect(outAnalyser);
+    outAnalyser.connect(ctx.destination);
+  } catch {
+    outAnalyser = undefined;
+  }
+}
+
+/** How loud the coach is right now, 0 to 1. */
+export function speakingLevel(): number {
+  if (!speakingNow) return 0;
+  if (outAnalyser && outBuf && player && !player.paused) {
+    outAnalyser.getFloatTimeDomainData(outBuf);
+    let sum = 0;
+    for (let i = 0; i < outBuf.length; i++) sum += outBuf[i] * outBuf[i];
+    return Math.min(1, Math.sqrt(sum / outBuf.length) * 6);
+  }
+  // Browser voice or no meter: a natural-looking syllable rhythm.
+  const t = (Date.now() - speakingSince) / 1000;
+  return Math.max(0, 0.45 + 0.35 * Math.sin(t * 13) + 0.2 * Math.sin(t * 5.3));
 }
 
 /**
- * Speaks a line. Uses Cartesia when the server has a key, and the best browser
- * voice otherwise or if Cartesia is slow or fails. Returns a function that cancels it.
+ * Speaks a line. With Cartesia on the server, each sentence is fetched as soon as
+ * the line is known and played in order, so the first words start quickly.
+ * Falls back to the best browser voice if Cartesia is slow or fails.
+ * Returns a function that cancels it. `onStart` fires when sound begins.
  */
-export function speak(text: string, pref: string, onEnd: () => void): () => void {
+export function speak(text: string, pref: string, onEnd: () => void, opts: { slow?: boolean; onStart?: () => void } = {}): () => void {
   let finished = false;
   let stop = () => {};
+  let started = false;
+  const begin = () => {
+    if (started) return;
+    started = true;
+    speakingNow = true;
+    speakingSince = Date.now();
+    opts.onStart?.();
+  };
   const abort = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   const done = () => {
     if (finished) return;
     finished = true;
+    speakingNow = false;
     clearTimeout(guard);
     onEnd();
   };
   // If nothing can speak (or it silently fails), keep the conversation moving.
-  const guard = setTimeout(done, w ? 6000 + text.length * 95 : 600 + text.length * 45);
+  const guard = setTimeout(done, w ? 8000 + text.length * 95 : 600 + text.length * 45);
   const cancel = () => {
     finished = true;
+    speakingNow = false;
     clearTimeout(guard);
     abort?.abort();
     stop();
   };
-  const fallback = () => {
+  const fallback = (from = 0, parts = sentences(text)) => {
     if (finished) return;
     if (!ttsSupported()) return;
-    stop = browserSpeak(text, pref, done);
+    begin();
+    stop = browserSpeak(parts.slice(from).join(' '), pref, done);
   };
   if (!w) return cancel;
 
   cartesiaReady().then(async (ready) => {
     if (finished) return;
     if (!ready || !abort || typeof Audio === 'undefined') return fallback();
-    const slow = setTimeout(() => abort.abort(), 5000);
-    try {
-      const url = await clipUrl(text, pref, abort.signal);
-      clearTimeout(slow);
+    const parts = sentences(text);
+    const urls = parts.map((p) => clipUrl(p, pref, !!opts.slow, abort.signal));
+    urls.forEach((u) => u.catch(() => {}));
+    player ??= new Audio();
+    attachMeter();
+    for (let i = 0; i < parts.length; i++) {
       if (finished) return;
-      player ??= new Audio();
-      player.onended = done;
-      player.onerror = () => fallback();
-      player.src = url;
-      stop = () => {
-        player.onended = null;
-        player.onerror = null;
-        player.pause();
-      };
-      await player.play();
-    } catch {
-      clearTimeout(slow);
-      if (player) {
-        player.onended = null;
-        player.onerror = null;
+      let url: string;
+      try {
+        url = await Promise.race([urls[i], new Promise<string>((_, no) => setTimeout(() => no(new Error('slow')), i === 0 ? 5000 : 8000))]);
+      } catch {
+        return fallback(i, parts);
       }
-      stop = () => {};
-      fallback();
+      if (finished) return;
+      const ok = await new Promise<boolean>((resolve) => {
+        player.onended = () => resolve(true);
+        player.onerror = () => resolve(false);
+        player.src = url;
+        stop = () => {
+          player.onended = null;
+          player.onerror = null;
+          player.pause();
+          resolve(true);
+        };
+        player
+          .play()
+          .then(begin)
+          .catch(() => resolve(false));
+      });
+      if (!ok) return fallback(i, parts);
     }
+    done();
   });
   return cancel;
 }
 
 export type Heard = {
+  /** What the browser's recogniser heard (live captions). May be empty. */
   text: string;
-  /** Time of the first recognised word, or null if nothing was heard. */
-  firstWordAt: number | null;
-  durationMs: number;
-  pausesMs: number[];
+  /** Measured from the audio signal. Null if the microphone meter was unavailable. */
+  audio: TurnAudio | null;
 };
 
 type ListenOpts = {
-  /** Stop by itself after this much silence once the user has spoken. 0 = never (push-to-talk). */
+  /** End by itself after this much silence once the user has spoken. 0 = only when stopped (push-to-talk). */
   silenceMs: number;
+  /** Give up if nobody speaks for this long. 0 = never. */
+  noSpeechMs: number;
   onInterim: (text: string) => void;
+  onSpeechStart?: () => void;
   onEnd: (heard: Heard) => void;
   onError: (code: string) => void;
 };
 
-/** Listens to one user turn. Returns a function that ends the turn now. */
+/**
+ * Listens to one user turn. Timing comes from the microphone meter (mic.ts);
+ * the browser recogniser, where available, supplies live captions and text.
+ * Returns a function that ends the turn now.
+ */
 export function listen(opts: ListenOpts): () => void {
-  const rec = new Recognition();
-  rec.lang = 'en-US';
-  rec.continuous = true;
-  rec.interimResults = true;
-
-  let text = '';
-  let firstWordAt: number | null = null;
-  let lastAt = 0;
-  const pausesMs: number[] = [];
-  let silence: any;
   let ended = false;
-  const noSpeech = setTimeout(() => stop(), 9000);
+  let text = '';
+  let rec: any;
+  let recDone: Promise<void> = Promise.resolve();
+  let turn: { stop: () => Promise<TurnAudio> } | undefined;
+  let fallbackSilence: any;
+  let fallbackNoSpeech: any;
+  let wanted = true;
 
-  const stop = () => {
-    try { rec.stop(); } catch {}
+  const stopRec = () => {
+    wanted = false;
+    try {
+      rec?.stop();
+    } catch {}
   };
 
-  rec.onresult = (e: any) => {
-    const now = Date.now();
-    let t = '';
-    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
-    t = t.replace(/\s+/g, ' ').trim();
-    if (!t) return;
-    if (firstWordAt == null) {
-      firstWordAt = now;
-      clearTimeout(noSpeech);
-    } else if (t !== text && now - lastAt >= 700) {
-      // The recogniser went quiet between words: count it as a pause.
-      pausesMs.push(now - lastAt - 300);
-    }
-    if (t !== text) lastAt = now;
-    text = t;
-    opts.onInterim(t);
-    if (opts.silenceMs > 0) {
-      clearTimeout(silence);
-      silence = setTimeout(stop, opts.silenceMs);
-    }
-  };
-  rec.onerror = (e: any) => {
-    if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') opts.onError(e.error);
-  };
-  rec.onend = () => {
+  const finish = async () => {
     if (ended) return;
     ended = true;
-    clearTimeout(noSpeech);
-    clearTimeout(silence);
-    opts.onEnd({ text, firstWordAt, durationMs: firstWordAt == null ? 0 : Math.max(0, lastAt - firstWordAt), pausesMs });
+    clearTimeout(fallbackSilence);
+    clearTimeout(fallbackNoSpeech);
+    const audioP = turn ? turn.stop() : Promise.resolve(null);
+    stopRec();
+    // Give the recogniser a moment to deliver its final words.
+    await Promise.race([recDone, new Promise((r) => setTimeout(r, 900))]);
+    const audio = await audioP;
+    opts.onEnd({ text: text.trim(), audio });
   };
 
-  try {
-    rec.start();
-  } catch {
-    opts.onError('start-failed');
+  if (Recognition) {
+    rec = new Recognition();
+    rec.lang = 'en-US';
+    rec.continuous = true;
+    rec.interimResults = true;
+    let resolveRec: () => void;
+    recDone = new Promise<void>((r) => (resolveRec = r));
+    let base = '';
+    rec.onresult = (e: any) => {
+      let t = '';
+      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+      t = (base + ' ' + t).replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      text = t;
+      opts.onInterim(t);
+      if (!turn) {
+        // No microphone meter: fall back to the recogniser for turn-taking.
+        clearTimeout(fallbackNoSpeech);
+        if (opts.silenceMs > 0) {
+          clearTimeout(fallbackSilence);
+          fallbackSilence = setTimeout(finish, opts.silenceMs);
+        }
+      }
+    };
+    rec.onerror = (e: any) => {
+      if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') opts.onError(e.error);
+    };
+    rec.onend = () => {
+      // Chrome ends long sessions by itself; keep listening while the turn is open.
+      if (wanted && !ended) {
+        base = text;
+        try {
+          rec.start();
+          return;
+        } catch {}
+      }
+      resolveRec();
+    };
+    try {
+      rec.start();
+    } catch {
+      opts.onError('start-failed');
+    }
   }
-  return stop;
+
+  openMic()
+    .then((m) => {
+      if (ended) return;
+      turn = startTurn(m, { silenceMs: opts.silenceMs, noSpeechMs: opts.noSpeechMs, onSpeechStart: opts.onSpeechStart, onAutoEnd: () => finish() });
+    })
+    .catch((e) => {
+      if (ended) return;
+      if (!Recognition) {
+        ended = true;
+        opts.onError(e?.name === 'NotAllowedError' ? 'not-allowed' : 'no-mic');
+        return;
+      }
+      if (opts.noSpeechMs > 0) fallbackNoSpeech = setTimeout(finish, opts.noSpeechMs);
+    });
+
+  return () => {
+    finish();
+  };
 }
 
 // ---- Café background noise (generated, so there is no audio file to license) ----

@@ -35,9 +35,9 @@ export default function Analytics() {
 
   const fmt = (v: number | null | undefined, unit = '', digits = 1) => (v == null ? '–' : `${Number(v.toFixed(digits))}${unit}`);
   const rows: { label: string; now: string; was: string; goal: string; color: string; note?: string }[] = [
-    { label: 'Time to reply', now: fmt(now?.latencyS, ' s'), was: fmt(was?.latencyS, ' s'), goal: 'under 1.0 s', color: t.brandText },
-    { label: 'Filler words per 100', now: fmt(now?.fillersPer100), was: fmt(was?.fillersPer100), goal: 'under 4', color: t.mintText },
-    { label: 'Pauses per 100 words', now: fmt(now?.pausesPer100), was: fmt(was?.pausesPer100), goal: 'under 6', color: t.grapeText, note: 'Estimated from your browser\'s speech recognition' },
+    { label: 'Time to reply', now: fmt(now?.latencyS, ' s'), was: fmt(was?.latencyS, ' s'), goal: 'under 1.0 s', color: t.brandText, note: 'Measured from your microphone: coach stops talking → you start. Typed replies are left out' },
+    { label: 'Filler words per 100', now: fmt(now?.fillersPer100), was: fmt(was?.fillersPer100), goal: 'under 4', color: t.mintText, note: 'Counted from a transcript that keeps "um" and "uh". Shows – if it could not be measured' },
+    { label: 'Pauses per 100 words', now: fmt(now?.pausesPer100), was: fmt(was?.pausesPer100), goal: 'under 6', color: t.grapeText, note: 'Silences of 0.25 s or more inside your turn, measured from the audio' },
     { label: 'Restarts per 100 words', now: fmt(now?.repairsPer100), was: fmt(was?.repairsPer100), goal: 'under 5', color: t.mintText },
     { label: 'Asked the question back', now: now?.askBackRate == null ? '–' : `${Math.round(now.askBackRate * 100)}%`, was: was?.askBackRate == null ? '–' : `${Math.round(was.askBackRate * 100)}%`, goal: 'over 50%', color: t.skyText },
     { label: 'Words per turn', now: fmt(now?.wordsPerTurn, '', 0), was: fmt(was?.wordsPerTurn, '', 0), goal: '8 to 40', color: t.lemonText },

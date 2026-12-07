@@ -6,6 +6,7 @@ import { REVIEW_DAYS, XP } from '@/game/rules';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
 import { Bar, Btn, Card, Eyebrow, H1, Row, Screen, Spacer, T } from '@/ui/kit';
+import { TopBar } from '@/ui/nav';
 
 /** Spaced review: phrases come back after 1, 3, 7 and 14 days. Prompts fade to the first word. */
 export default function Review() {
@@ -21,6 +22,7 @@ export default function Review() {
     const next = phrases.filter((p) => p.due > Date.now()).sort((a, b) => a.due - b.due)[0];
     return (
       <Screen footer={<Btn label="Back to lessons" onPress={() => router.back()} />}>
+        <TopBar />
         <Eyebrow>PHRASE REVIEW</Eyebrow>
         <H1>{finished ? `Review done · +${XP.review} XP` : phrases.length ? 'Nothing due today' : 'No phrases yet'}</H1>
         <T c={t.ink2} lh={1.5}>
@@ -72,6 +74,7 @@ export default function Review() {
           <Btn label="Show the phrase" onPress={() => setShown(true)} />
         )
       }>
+      <TopBar />
       <Eyebrow>
         PHRASE REVIEW · {i + 1} OF {queue.length}
       </Eyebrow>

@@ -1,23 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useApp } from '@/store/useApp';
 import { useTheme } from '@/theme/useTheme';
-import { Btn, Card, Chip, Eyebrow, H1, Row, Screen, T } from '@/ui/kit';
+import { Btn, Card, Eyebrow, H1, Screen, T } from '@/ui/kit';
 import { speak } from '@/voice/speech';
 
 const VOICES = ['Female voice', 'Male voice'] as const;
-const MODES = [
-  { label: 'Hands-free', sub: 'Talk naturally, tap to interrupt' },
-  { label: 'Push-to-talk', sub: 'Hold to speak, for noisy places' },
-] as const;
-
 export default function Voice() {
   const t = useTheme();
   const router = useRouter();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const { voice, mode, set } = useApp();
+  const { voice, set } = useApp();
   const [playing, setPlaying] = useState('');
   const cancel = useRef(() => {});
   useEffect(() => () => cancel.current(), []);
@@ -54,16 +49,9 @@ export default function Voice() {
           </Card>
         );
       })}
-      <View style={{ gap: 8, marginTop: 8 }}>
-        <T size={14} c={t.ink2}>
-          How do you want to talk?
-        </T>
-        <Row style={{ alignItems: 'stretch' }}>
-          {MODES.map((m) => (
-            <Chip key={m.label} grow label={m.label} sub={m.sub} on={mode === m.label} onPress={() => set({ mode: m.label })} />
-          ))}
-        </Row>
-      </View>
+      <T size={13} c={t.ink3} lh={1.5}>
+        Conversations are hands-free: talk naturally and your coach answers when you pause. In noisy places you can switch to hold-to-talk during any conversation.
+      </T>
     </Screen>
   );
 }

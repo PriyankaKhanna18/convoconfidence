@@ -14,6 +14,12 @@ export type Turn = {
   typed?: boolean;
   /** False for turns where asking a question back would not be natural. */
   askBackNatural?: boolean;
+  /** Where the timing came from. 'audio' = measured from the microphone signal; 'recognizer' = estimated, not used for KPIs. */
+  timing?: 'audio' | 'recognizer' | 'typed';
+  /** Where the words came from. Browser recognisers delete "um" and "uh", so only 'whisper' turns count for fillers. */
+  transcript?: 'whisper' | 'browser' | 'typed';
+  /** Which part of the conversation this turn belongs to. */
+  segment?: string;
 };
 
 export type Kpis = {
@@ -23,7 +29,8 @@ export type Kpis = {
   longSilencesPerMin: number | null;
   pausesPer100: number | null;
   meanPauseS: number | null;
-  fillersPer100: number;
+  /** null when no turn had a filler-preserving transcript. */
+  fillersPer100: number | null;
   speechRateWpm: number | null;
   repairsPer100: number;
   askBackRate: number | null;
@@ -135,8 +142,13 @@ export function computeKpis(turns: Turn[]): Kpis {
   const all = perTurnWords.flat();
   const words = all.length;
 
-  const latencies = spoken.map((t) => t.latencyMs).filter((x): x is number => x != null);
-  const voiced = spoken.filter((t) => !t.typed && t.durationMs > 0);
+  // Only timing measured from the audio counts; typed turns and recogniser estimates do not.
+  const measured = spoken.filter((t) => !t.typed && t.timing !== 'recognizer' && t.timing !== 'typed');
+  const latencies = measured.map((t) => t.latencyMs).filter((x): x is number => x != null);
+  const voiced = measured.filter((t) => t.durationMs > 0);
+  // Fillers need a transcript that keeps them. Old turns (no source) are counted as before.
+  const fillerTurns = spoken.filter((t) => t.transcript === 'whisper' || t.transcript === undefined);
+  const fillerWords = fillerTurns.flatMap((t) => tokenize(t.user));
   const voicedWords = voiced.reduce((n, t) => n + tokenize(t.user).length, 0);
   const voicedMs = voiced.reduce((n, t) => n + t.durationMs, 0);
   const pauses = voiced.flatMap((t) => t.pausesMs);
@@ -149,7 +161,7 @@ export function computeKpis(turns: Turn[]): Kpis {
     longSilencesPerMin: voicedMs > 0 ? round(pauses.filter((p) => p > 2000).length / (voicedMs / 60000), 1) : null,
     pausesPer100: voicedWords > 0 ? round(per100(pauses.length, voicedWords)) : null,
     meanPauseS: voicedWords > 0 ? round(mean(pauses) / 1000, 2) : null,
-    fillersPer100: round(per100(countFillers(all), words)),
+    fillersPer100: fillerWords.length ? round(per100(countFillers(fillerWords), fillerWords.length)) : null,
     speechRateWpm: voicedMs >= 1500 ? Math.round(voicedWords / (voicedMs / 60000)) : null,
     repairsPer100: round(per100(countRepairs(all), words)),
     askBackRate: askable.length ? round(askable.filter((t) => asksBack(t.user)).length / askable.length, 2) : null,
@@ -182,7 +194,7 @@ export function scoreGroups(k: Kpis, felt: number | null): GroupScores {
   const breakdown = avg([
     k.pausesPer100 == null ? null : lowerIsBetter(k.pausesPer100, TARGETS.pausesPer100, 15),
     k.meanPauseS == null || k.pausesPer100 === 0 ? null : lowerIsBetter(k.meanPauseS, TARGETS.meanPauseS, 1.5),
-    lowerIsBetter(k.fillersPer100, TARGETS.fillersPer100, 12),
+    k.fillersPer100 == null ? null : lowerIsBetter(k.fillersPer100, TARGETS.fillersPer100, 12),
   ]);
 
   const [lo, hi] = TARGETS.wordsPerTurn;
