@@ -1,0 +1,28 @@
+{
+  "parts": [
+    { "key": "warmup", "label": "WARM-UP", "noise": "off", "lines": ["Hi {name}! I'm your coach. Let's just chat for a few minutes. To start, tell me a bit about yourself.", "Nice. And what brought you to the US?"], "askBack": [false, false] },
+    { "key": "cafe", "label": "CAFÉ ORDER", "noise": "medium", "cue": "Now imagine you're at a café. I'll be the barista.", "lines": ["Hi there! What can I get started for you?", "Ah, sorry, we're actually out of oat milk today. What would you like instead?"], "askBack": [false, false] },
+    { "key": "smalltalk", "label": "SMALL TALK", "noise": "low", "cue": "Okay, I'm your classmate now.", "lines": ["So, how's your week going?", "Nice! Anything fun coming up this weekend?"], "askBack": [true, true] },
+    { "key": "opinion", "label": "AN OPINION", "noise": "off", "cue": "Back to me as your coach. I'd like your opinion on something.", "lines": ["Should all classes be recorded so students can watch them later? What do you think?"], "askBack": [false] },
+    { "key": "disagree", "label": "POLITE DISAGREEMENT", "noise": "off", "lines": ["Hmm, I actually see it the other way. I think recordings mean nobody comes to class. How would you respond to that?"], "askBack": [false] },
+    { "key": "pro", "label": "PROFESSIONAL MOMENT", "noise": "off", "proOnly": true, "cue": "One more. Imagine I'm interviewing you.", "lines": ["Walk me through a project you're proud of."], "askBack": [false] }
+  ],
+  "selfRating": [
+    "I feel relaxed when I speak English with strangers.",
+    "I can start a conversation without rehearsing it first.",
+    "I speak up in class or meetings when I have something to say.",
+    "I can keep talking even when I make a mistake.",
+    "Phone calls in English feel manageable.",
+    "After a conversation, I feel good about how it went."
+  ],
+  "freeTalk": [
+    "Hey {name}! What's on your mind today?",
+    "Tell me about something good that happened this week.",
+    "What's one conversation coming up that you'd like to feel ready for?",
+    "Nice. How do you think it will go?",
+    "What did you have for lunch today, and was it any good?",
+    "If you had a free Saturday with no homework, what would you do?",
+    "What's one thing about life here that still surprises you?"
+  ],
+  "acks": ["Got it.", "Nice.", "Okay, thanks for sharing that.", "Mm-hm.", "I hear you.", "Good."]
+}

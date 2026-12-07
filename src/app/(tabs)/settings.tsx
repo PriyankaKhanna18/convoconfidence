@@ -1,0 +1,126 @@
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import type { Noise } from '@/content';
+import { useServerAi } from '@/ai/cohere';
+import { useApp } from '@/store/useApp';
+import { useTheme } from '@/theme/useTheme';
+import { Eyebrow, H1, Screen, T } from '@/ui/kit';
+
+const THEMES = ['Light', 'Dark', 'System'] as const;
+const NOISES: Noise[] = ['off', 'low', 'medium', 'high'];
+const REMINDERS = ['Off', '8:00 AM', '12:30 PM', '7:30 PM', '9:00 PM'];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const cycle = <X,>(list: readonly X[], current: X) => list[(list.indexOf(current) + 1) % list.length];
+
+export default function Settings() {
+  const t = useTheme();
+  const router = useRouter();
+  const s = useApp();
+  const serverAi = useServerAi((x) => x.ready);
+  const [confirm, setConfirm] = useState(false);
+  const [note, setNote] = useState('');
+
+  const download = () => {
+    const { profile, voice, mode, noise, avatar, theme, placement, xp, done, missions, days, freezes, sessions, phrases, badges, email } = s;
+    const json = JSON.stringify({ exportedAt: new Date().toISOString(), email, profile, voice, mode, noise, avatar, theme, placement, xp, done, missions, days, freezes, badges, phrases, sessions }, null, 2);
+    if (Platform.OS === 'web') {
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'convoconfidence-my-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setNote('Your data was saved as convoconfidence-my-data.json');
+    } else {
+      setNote('Download is available in the web app.');
+    }
+  };
+
+  const Item = ({ label, value, onPress, color }: { label: string; value?: string; onPress: () => void; color?: string }) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ minHeight: 52, paddingHorizontal: 16, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: pressed ? 0.8 : 1 })}>
+      <T c={color ?? t.ink}>{label}</T>
+      {value ? (
+        <T size={14} c={t.ink2} numberOfLines={1} style={{ flexShrink: 1 }}>
+          {value}
+        </T>
+      ) : null}
+    </Pressable>
+  );
+
+  return (
+    <Screen gap={10} top={24}>
+      <H1>Settings</H1>
+
+      <View style={{ marginTop: 8 }}>
+        <Eyebrow>APPEARANCE</Eyebrow>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 14, backgroundColor: t.surface2 }} accessibilityRole="radiogroup">
+        {THEMES.map((label) => {
+          const on = s.theme === label;
+          return (
+            <Pressable
+              key={label}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => s.set({ theme: label })}
+              style={[{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }, on ? { backgroundColor: t.surface, borderWidth: 1, borderColor: t.line } : null]}>
+              <T size={14} w={on ? 'bold' : 'semibold'} c={on ? t.ink : t.ink2}>
+                {label === 'System' ? 'Match iPhone' : label}
+              </T>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={{ marginTop: 10 }}>
+        <Eyebrow>COACH</Eyebrow>
+      </View>
+      <Item label="AI coach (Cohere)" value={s.cohereKey ? `Connected · key ends ${s.cohereKey.slice(-4)}` : serverAi ? 'Connected · key from .env' : 'Enter API key'} onPress={() => router.push('/ai-key')} />
+      <Item label="Coach voice" value={s.voice} onPress={() => router.push('/voice?edit=1')} />
+      <Item label="Talk mode" value={s.mode} onPress={() => s.set({ mode: s.mode === 'Hands-free' ? 'Push-to-talk' : 'Hands-free' })} />
+      <Item label="Background noise" value={cap(s.noise)} onPress={() => s.set({ noise: cycle(NOISES, s.noise) })} />
+
+      <View style={{ marginTop: 10 }}>
+        <Eyebrow>ME</Eyebrow>
+      </View>
+      <Item label="Profile" value={`${s.profile.name} · ${s.profile.role}`} onPress={() => router.push('/about?edit=1')} />
+      <Item label="Daily reminder" value={s.reminder} onPress={() => s.set({ reminder: cycle(REMINDERS, s.reminder) })} />
+      <Item label="Retake the check-in" value="About 8 min" onPress={() => router.push('/diagnostic')} />
+
+      <View style={{ marginTop: 10 }}>
+        <Eyebrow>PRIVACY</Eyebrow>
+      </View>
+      <Item label="Download my data" onPress={download} />
+      <Item
+        label={confirm ? 'Tap again to delete everything' : 'Delete my data'}
+        value={confirm ? 'This cannot be undone' : undefined}
+        color={t.danger}
+        onPress={() => {
+          if (!confirm) return setConfirm(true);
+          s.deleteAll();
+          router.replace('/');
+        }}
+      />
+      {confirm ? <Item label="Keep my data" onPress={() => setConfirm(false)} /> : null}
+      <Item
+        label="Sign out"
+        onPress={() => {
+          s.set({ signedIn: false });
+          router.replace('/login');
+        }}
+      />
+      {note ? (
+        <T size={13} c={t.ink2} style={{ marginTop: 4 }}>
+          {note}
+        </T>
+      ) : null}
+      <T size={12} c={t.ink3} style={{ marginTop: 8 }} lh={1.5}>
+        Everything is stored on this device. If you add a Cohere key, the text of your role-plays is sent to Cohere to write the coach's replies. Reminders are saved here and will start working once notifications are connected.
+      </T>
+    </Screen>
+  );
+}

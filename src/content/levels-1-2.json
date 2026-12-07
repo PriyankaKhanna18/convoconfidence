@@ -1,0 +1,378 @@
+[
+  {
+    "n": 1,
+    "name": "Warm-Up",
+    "tagline": "Ordering, checkout, directions and quick greetings",
+    "units": [
+      {
+        "title": "At the café",
+        "lessons": [
+          {
+            "id": "1-1-1", "title": "The 5-second order",
+            "rule": "At a busy counter, the order comes first and the politeness comes inside it. \"Can I get a medium latte, please?\" is friendly and fast. A long greeting before the order slows the line.",
+            "steps": ["Greet", "Order", "Thank"],
+            "phrases": ["Hi! Can I get a medium latte, please?", "For here, please.", "That's all, thanks!"],
+            "quiz": [
+              { "q": "The barista says \"What can I get started for you?\" What fits best?", "options": ["I want coffee.", "Hi! Can I get a small latte, please?", "Good morning. How are you today? I am fine.", "Give me a latte."], "answer": 1, "why": "\"Can I get...\" plus \"please\" is the everyday polite order. \"I want\" and \"Give me\" sound abrupt." },
+              { "q": "\"For here or to go?\" means:", "options": ["Do you want to pay now?", "Are you staying or leaving with it?", "Which size do you want?", "Is this your first time here?"], "answer": 1, "why": "It asks whether you will drink it in the café or take it with you." }
+            ],
+            "roleplay": { "label": "AT THE COUNTER", "setting": "You are next in line at a campus café.", "character": "Barista", "noise": "medium", "hint": "Greet, order, thank", "lines": ["Hi there! What can I get started for you?", "Sure thing. What size would you like?", "Got it. Is that for here or to go?", "Perfect. Anything else for you today?"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Can I get a medium latte, please?", "natural": "Hi! Could I do a medium latte for here?", "bold": "Hey, how's it going? I'll take a medium latte, please." },
+            "mission": { "kind": "cafe", "title": "Order one drink with \"Can I get...\"", "task": "At your next café visit, order with \"Hi! Can I get a ..., please?\" and end with \"Thanks!\"", "easier": "Just add \"please\" and \"thanks\" to your usual order." }
+          },
+          {
+            "id": "1-1-2", "title": "When they're out of something",
+            "rule": "If your choice is not available, nobody expects an apology or a long pause. A quick \"No worries\" and a second choice keeps things moving. It is fine to ask what they do have.",
+            "steps": ["No worries", "Ask or pick", "Thank"],
+            "phrases": ["Oh, no worries. What do you have instead?", "Regular milk is fine.", "Sounds good, I'll take that."],
+            "quiz": [
+              { "q": "\"Sorry, we're out of oat milk.\" What keeps it moving?", "options": ["Oh. Then nothing.", "Why are you out?", "No worries. Is almond milk okay?", "Stay silent and think."], "answer": 2, "why": "\"No worries\" plus a quick second choice is exactly what the barista hopes to hear." },
+              { "q": "\"No worries\" means:", "options": ["I am worried.", "That's okay, it's not a problem.", "Please hurry.", "I don't understand."], "answer": 1, "why": "It is a relaxed way to say \"that's fine\"." }
+            ],
+            "roleplay": { "label": "A SMALL SURPRISE", "setting": "You are ordering your usual drink.", "character": "Barista", "noise": "medium", "hint": "No worries, then a second choice", "lines": ["Hey! What can I get for you?", "Ah, sorry, we're actually out of oat milk today.", "We've got almond, soy or regular. Which one works?", "Great. Can I get a name for the order?"], "askBack": [false, false, false, false] },
+            "better": { "safe": "That's okay. Regular milk, please.", "natural": "Oh, no worries. Almond's fine.", "bold": "No worries! What would you go with instead?" },
+            "mission": { "kind": "cafe", "title": "Ask one question about the menu", "task": "Next time you order, ask one question first, like \"What's in the seasonal latte?\"", "easier": "Ask \"What do you recommend?\"" }
+          },
+          {
+            "id": "1-1-3", "title": "Counter small talk",
+            "rule": "When a cashier asks \"How's your day going?\", it is a greeting, not a real question. A short happy answer and the question back takes three seconds and feels warm.",
+            "steps": ["Answer", "Ask back"],
+            "phrases": ["Pretty good, how about you?", "Not bad! Busy day?", "Good, thanks. You?"],
+            "quiz": [
+              { "q": "The cashier asks \"How's your day going?\" Best reply?", "options": ["It started badly because my bus was late.", "Good, thanks! How about you?", "Why?", "One latte."], "answer": 1, "why": "Short, positive, and the question back. Then give your order." },
+              { "q": "After you ask back, the barista says \"Can't complain!\" That means:", "options": ["They are not allowed to complain.", "Things are fine.", "They are upset.", "They didn't hear you."], "answer": 1, "why": "It is a casual way to say things are going okay." }
+            ],
+            "roleplay": { "label": "FRIENDLY BARISTA", "setting": "A quiet morning at the café. The barista is chatty.", "character": "Barista", "noise": "low", "hint": "Short answer, then ask back", "lines": ["Good morning! How's your day going so far?", "Can't complain! What can I get you?", "Nice choice. Are you a student around here?", "Oh cool. Well, here you go. Have a good one!"], "askBack": [true, false, true, false] },
+            "better": { "safe": "Good, thanks. You?", "natural": "Pretty good! How's yours going?", "bold": "Not bad at all. Has it been busy this morning?" },
+            "mission": { "kind": "cafe", "title": "Return the question at a counter", "task": "When a cashier or barista asks how you are, answer in 3 words and ask it back.", "easier": "Just say \"Good, thanks!\" with a smile." }
+          }
+        ]
+      },
+      {
+        "title": "Checkout",
+        "lessons": [
+          {
+            "id": "1-2-1", "title": "\"Did you find everything okay?\"",
+            "rule": "Cashiers ask this to everyone. They expect \"Yes, thanks!\" It is also your chance to ask for something you could not find, and they are happy to help.",
+            "phrases": ["Yes, I did, thanks!", "Actually, do you carry oat milk?", "All set, thank you."],
+            "quiz": [
+              { "q": "\"Did you find everything okay?\" Usually expects:", "options": ["A list of what you bought", "\"Yep, thanks!\"", "\"Why do you ask?\"", "Silence"], "answer": 1, "why": "It is a routine friendly check. A short yes is perfect." },
+              { "q": "\"Do you carry...?\" means:", "options": ["Can you carry this for me?", "Do you sell this here?", "Is this heavy?", "Do you deliver?"], "answer": 1, "why": "Stores \"carry\" the products they sell." }
+            ],
+            "roleplay": { "label": "GROCERY CHECKOUT", "setting": "You are paying for groceries.", "character": "Cashier", "noise": "medium", "hint": "Short yes, or ask for an item", "lines": ["Hi! Did you find everything okay today?", "Great. Do you have a rewards card with us?", "No problem. Would you like a bag? They're ten cents.", "All right, your total is twenty-three fifty. Card or cash?"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Yes, thanks.", "natural": "Yep, all good, thanks!", "bold": "I did! Actually, do you carry fresh basil?" },
+            "mission": { "title": "Answer the checkout questions out loud", "task": "At your next checkout, answer every cashier question with words, not just a nod.", "easier": "Say \"Yes, thanks!\" to the first question." }
+          },
+          {
+            "id": "1-2-2", "title": "Bags, cards and \"all set\"",
+            "rule": "Checkout questions come fast and are often mumbled. You do not need to catch every word. \"Sorry, what was that?\" is normal and nobody minds.",
+            "phrases": ["Sorry, what was that?", "No bag, thanks.", "I'm all set."],
+            "quiz": [
+              { "q": "You did not catch what the cashier said. Best move?", "options": ["Say \"yes\" and hope", "\"Sorry, what was that?\"", "Leave", "Stay silent"], "answer": 1, "why": "Asking again is completely normal, even between native speakers." },
+              { "q": "\"Are you all set?\" means:", "options": ["Are you sitting down?", "Do you have everything you need?", "Did you set an alarm?", "Are you ready to leave the country?"], "answer": 1, "why": "\"All set\" means finished or not needing anything else." }
+            ],
+            "roleplay": { "label": "FAST CASHIER", "setting": "A busy store. The cashier speaks quickly.", "character": "Cashier", "noise": "high", "hint": "Ask again if you miss it", "lines": ["Hey, how's it going? Paper or plastic?", "Want to round up for the food bank today?", "Do you need your receipt, or are you all set?", "Awesome. Have a great rest of your day!"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Sorry, can you repeat that?", "natural": "Sorry, what was that?", "bold": "Sorry, I missed that. Paper or what?" },
+            "mission": { "title": "Use \"Sorry, what was that?\" once", "task": "The next time you miss what someone says in a store, ask them to repeat it.", "easier": "Say \"Sorry?\" with a questioning tone." }
+          },
+          {
+            "id": "1-2-3", "title": "Returns and small problems",
+            "rule": "For a small problem, Americans usually start soft: \"Hi, I think...\" or \"I was hoping to...\". It sounds polite, and it gets faster help than a direct complaint.",
+            "phrases": ["Hi, I was hoping to return this.", "I think I was charged twice.", "Is there any way to exchange it?"],
+            "quiz": [
+              { "q": "Which is the softest way to raise a problem?", "options": ["You charged me twice.", "Hi, I think I was charged twice for this.", "This is wrong. Fix it.", "I want my money."], "answer": 1, "why": "\"I think\" softens it and invites the other person to check." },
+              { "q": "\"Is there any way to...\" is used to:", "options": ["Ask for directions", "Ask politely for something that may not be possible", "Refuse", "Say goodbye"], "answer": 1, "why": "It shows you know it is a favor, which makes people more willing to help." }
+            ],
+            "roleplay": { "label": "CUSTOMER SERVICE DESK", "setting": "You want to return a jacket that is too small.", "character": "Store clerk", "noise": "low", "hint": "Start soft: \"I was hoping to...\"", "lines": ["Hi there, how can I help you today?", "Sure, I can help with that. Do you have the receipt?", "Okay. Would you like a refund or an exchange?", "All done. Is there anything else I can help with?"], "askBack": [false, false, false, false] },
+            "better": { "safe": "I want to return this, please.", "natural": "Hi, I was hoping to return this jacket.", "bold": "Hi! This didn't quite fit. Is there any way to exchange it for a medium?" },
+            "mission": { "title": "Ask a store employee where something is", "task": "In any store, ask \"Excuse me, where can I find...?\" and thank them.", "easier": "Ask \"Excuse me, do you work here?\" and then your question." }
+          }
+        ]
+      },
+      {
+        "title": "Getting around",
+        "lessons": [
+          {
+            "id": "1-3-1", "title": "\"Excuse me, do you know...\"",
+            "rule": "Stopping a stranger for directions is normal and most people like helping. Open with \"Excuse me\" and a soft question. Jumping straight to \"Where is...?\" can feel abrupt.",
+            "phrases": ["Excuse me, do you know where the library is?", "Sorry to bother you, is this the way to the gym?", "Thanks so much!"],
+            "quiz": [
+              { "q": "Best opener for a stranger?", "options": ["Where is the library?", "Hey you!", "Excuse me, do you know where the library is?", "Library?"], "answer": 2, "why": "\"Excuse me\" plus \"do you know\" is polite and easy to answer." },
+              { "q": "They say \"It's a couple blocks down on your left.\" About how far?", "options": ["Two or three blocks", "Ten blocks", "One mile", "Next door"], "answer": 0, "why": "\"A couple\" means two, or roughly two to three." }
+            ],
+            "roleplay": { "label": "ON CAMPUS", "setting": "You are looking for the student center.", "character": "Passerby", "noise": "medium", "hint": "Excuse me, then a soft question", "lines": ["Oh, hi. Yeah, what's up?", "Sure, it's the big glass building past the fountain. Are you new here?", "Welcome! You'll find your way around quickly. Anything else you're looking for?", "No problem. Good luck with everything!"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Excuse me, where is the student center?", "natural": "Excuse me, do you know where the student center is?", "bold": "Hi, sorry to bother you! I'm new here. Which way is the student center?" },
+            "mission": { "title": "Ask one stranger for directions", "task": "Ask someone on campus or on the street how to get somewhere, even if you already know.", "easier": "Ask a staff member at a front desk instead of a stranger." }
+          },
+          {
+            "id": "1-3-2", "title": "Checking you understood",
+            "rule": "Repeating directions back is not rude. It shows you were listening. \"So left at the fountain, then straight?\" lets the other person correct you before you walk away.",
+            "phrases": ["So it's left at the fountain?", "Got it, second floor.", "Sorry, was that left or right?"],
+            "quiz": [
+              { "q": "Why repeat directions back?", "options": ["To practice English", "To check you understood before leaving", "Because it is required", "To seem smart"], "answer": 1, "why": "It is a friendly, efficient check, and people expect it." },
+              { "q": "\"You can't miss it\" means:", "options": ["It is closed.", "It is very easy to see.", "You are not allowed there.", "You will get lost."], "answer": 1, "why": "It means the place is obvious once you are near it." }
+            ],
+            "roleplay": { "label": "FINDING AN OFFICE", "setting": "You need the international student office.", "character": "Front desk assistant", "noise": "low", "hint": "Repeat the key step back", "lines": ["Hi! Are you looking for something?", "It's in the building across the street, second floor, room two ten.", "Yep, exactly. The elevator is right past the front doors. You can't miss it.", "They close at five, so you've got plenty of time."], "askBack": [false, false, false, false] },
+            "better": { "safe": "Second floor. Thank you.", "natural": "So across the street, second floor? Got it.", "bold": "Perfect, so across the street, up to the second floor, room two ten. Thanks so much!" },
+            "mission": { "title": "Repeat one instruction back", "task": "Next time someone gives you directions or instructions, repeat the key part back before you go.", "easier": "Say \"Got it, thanks!\"" }
+          },
+          {
+            "id": "1-3-3", "title": "Buses, rides and \"Is this seat taken?\"",
+            "rule": "Short questions to strangers on transit are welcome when they are practical. Keep them short, smile, and thank them. You do not need to continue the conversation after.",
+            "phrases": ["Does this bus go downtown?", "Is this seat taken?", "Could you let me know when we get to Market Street?"],
+            "quiz": [
+              { "q": "\"Is this seat taken?\" The answer \"No, go ahead\" means:", "options": ["Do not sit.", "You can sit here.", "Someone is coming.", "Ask again."], "answer": 1, "why": "\"Go ahead\" gives you permission." },
+              { "q": "You are not sure this is your stop. What works?", "options": ["Stay on and hope", "\"Excuse me, is this Market Street?\"", "Shout \"Stop!\"", "Get off anywhere"], "answer": 1, "why": "A short practical question is normal on transit." }
+            ],
+            "roleplay": { "label": "ON THE BUS", "setting": "You step onto a city bus and are not sure it is the right one.", "character": "Bus driver", "noise": "high", "hint": "Short practical questions", "lines": ["Morning! Where are you headed?", "Yep, this one goes downtown. It's about fifteen minutes.", "Sure, I'll call it out. Do you have a transit card, or are you paying cash?", "You're all set. Grab a seat!"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Does this bus go downtown?", "natural": "Hi, does this one go downtown?", "bold": "Morning! I'm headed downtown. Could you let me know when we hit Market Street?" },
+            "mission": { "title": "Ask one transit question", "task": "On a bus, train or ride, ask the driver or a rider one short practical question.", "easier": "Say \"Thank you!\" to the driver as you get off." }
+          }
+        ]
+      },
+      {
+        "title": "Quick hellos",
+        "lessons": [
+          {
+            "id": "1-4-1", "title": "Greetings that aren't questions",
+            "rule": "\"How's it going?\", \"What's up?\" and \"How are you?\" from someone walking past are greetings. The expected answer is one or two words and the same back. A real update is for friends who stop and wait.",
+            "phrases": ["Good, you?", "Not much, you?", "Hey, how's it going?"],
+            "quiz": [
+              { "q": "A neighbor walking past says \"What's up?\" Best reply?", "options": ["The sky.", "Not much, you?", "I am going to the bank and then the store.", "Nothing is up."], "answer": 1, "why": "\"Not much\" is the standard answer to \"What's up?\"" },
+              { "q": "They kept walking after you answered. That means:", "options": ["They were rude.", "You said something wrong.", "It was just a greeting. All good.", "They are angry."], "answer": 2, "why": "A passing greeting does not need a conversation." }
+            ],
+            "roleplay": { "label": "IN THE HALLWAY", "setting": "You pass a neighbor from your building.", "character": "Neighbor", "noise": "low", "hint": "Two words, then the same back", "lines": ["Hey! How's it going?", "Good, good. Crazy weather today, huh?", "Totally. Well, I've got to run. Catch you later!", "You too!"], "askBack": [true, false, false, false] },
+            "better": { "safe": "Good, you?", "natural": "Hey! Pretty good, you?", "bold": "Hey, good to see you! How's it going?" },
+            "mission": { "title": "Greet three people first", "task": "Today, say \"Hey, how's it going?\" first to three people you pass.", "easier": "Say \"Hi!\" first to one person." }
+          },
+          {
+            "id": "1-4-2", "title": "Thanks, sorry and excuse me",
+            "rule": "Americans say \"thanks\", \"sorry\" and \"excuse me\" many times a day for very small things. It is not weakness or drama. It is how strangers stay friendly in shared space.",
+            "phrases": ["Thanks so much!", "Oh, sorry about that.", "Excuse me, can I squeeze by?"],
+            "quiz": [
+              { "q": "Someone holds a door for you. What fits?", "options": ["Say nothing", "\"Thanks!\"", "\"You did not need to do that.\"", "Bow"], "answer": 1, "why": "A quick \"Thanks!\" is expected, even for small things." },
+              { "q": "Someone says \"Thanks!\" to you. A common reply is:", "options": ["\"Of course!\"", "\"Yes.\"", "\"I know.\"", "\"Thanks.\""], "answer": 0, "why": "\"Of course\", \"No problem\" and \"You're welcome\" all work." }
+            ],
+            "roleplay": { "label": "CROWDED ELEVATOR", "setting": "You get into a full elevator with a coffee in your hand.", "character": "Stranger", "noise": "low", "hint": "Thanks, sorry, excuse me", "lines": ["Oh, here, let me hold the door for you.", "Which floor do you need?", "Oops, sorry, did I bump your coffee?", "This is my floor. Have a good one!"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Thank you.", "natural": "Oh, thanks so much!", "bold": "Thanks, I appreciate it! Fourth floor, please." },
+            "mission": { "title": "Say thanks with one extra word", "task": "Three times today, say \"Thanks so much!\" or \"Thanks, I appreciate it!\" instead of just \"Thanks\".", "easier": "Say \"Thanks!\" out loud once where you would normally nod." }
+          },
+          {
+            "id": "1-4-3", "title": "\"Have a good one!\"",
+            "rule": "Short conversations end with a small wish, and the other person returns it. \"Have a good one!\" gets \"You too!\" Leaving without it can feel cold, even after a good chat.",
+            "phrases": ["Have a good one!", "You too!", "Take care!"],
+            "quiz": [
+              { "q": "The cashier says \"Have a good one!\" Best reply?", "options": ["\"A good what?\"", "\"You too!\"", "\"Okay.\"", "Say nothing"], "answer": 1, "why": "\"You too!\" returns the wish and closes the exchange." },
+              { "q": "\"Have a good one\" means:", "options": ["Have a good coffee", "Have a good day", "Buy one more", "Good luck on your exam"], "answer": 1, "why": "\"One\" stands for day, evening or weekend." }
+            ],
+            "roleplay": { "label": "LEAVING THE STORE", "setting": "You have just paid at a bookstore.", "character": "Cashier", "noise": "low", "hint": "Return the wish", "lines": ["Here's your receipt. Did you want a bag for that?", "Great book, by the way. I loved it.", "All right, have a good one!", "Thanks, take care!"], "askBack": [false, true, false, false] },
+            "better": { "safe": "You too.", "natural": "Thanks, you too!", "bold": "Thanks so much! Have a great weekend!" },
+            "mission": { "title": "End three chats with a wish", "task": "Finish three short exchanges today with \"Have a good one!\" or \"You too!\"", "easier": "Reply \"You too!\" once when someone wishes you a good day." }
+          }
+        ]
+      }
+    ],
+    "boss": {
+      "id": "1-boss", "title": "Boss battle: the lunch rush",
+      "rule": "Everything from Level 1 in one busy visit: a greeting that is not a question, a quick order, a surprise, a fast mumbled question, and a warm goodbye. Keep it moving and ask again if you miss something.",
+      "phrases": ["Good, thanks! How about you?", "No worries. What do you have instead?", "Sorry, what was that?"],
+      "quiz": [
+        { "q": "During a rush, the best order is:", "options": ["Long and very polite", "Short, clear, with please", "Silent pointing", "A question about every item"], "answer": 1, "why": "Short and polite respects everyone's time." }
+      ],
+      "roleplay": { "label": "BOSS BATTLE · LUNCH RUSH", "setting": "A loud, crowded café at noon. The barista is fast.", "character": "Barista", "noise": "high", "hint": "Keep it moving", "lines": ["Hey, how's it going? What can I get you?", "Ooh, sorry, we just ran out of that. Anything else catch your eye?", "Sure. Did you want that toasted, and is it for here or to go?", "Got it. Name for the order?", "Thanks! It'll be right up. Have a good one!"], "askBack": [true, false, false, false, false] },
+      "better": { "safe": "Good, thanks. Can I get a turkey sandwich, please?", "natural": "Good, you? Could I get the turkey sandwich?", "bold": "Doing great, how about you? I'll do the turkey sandwich, toasted, for here." },
+      "mission": { "kind": "cafe", "title": "Do a full order at a busy time", "task": "Go to a café at a busy hour and do the whole exchange: greeting, order, one question, goodbye.", "easier": "Do it at a quiet time instead." }
+    }
+  },
+  {
+    "n": 2,
+    "name": "Small Talk",
+    "tagline": "Weekend plans, hobbies, \"Where are you from?\" and polite exits",
+    "units": [
+      {
+        "title": "How's it going?",
+        "lessons": [
+          {
+            "id": "2-1-1", "title": "Short answers that open doors",
+            "rule": "\"Good.\" is correct English, but it closes the conversation. \"Good! Just got out of class.\" gives the other person something to pick up. One small detail is enough.",
+            "steps": ["Answer", "Add"],
+            "phrases": ["Good! Just got out of class.", "Not bad, a little tired.", "Pretty good, finally Friday!"],
+            "quiz": [
+              { "q": "Which answer is easiest to continue from?", "options": ["Good.", "Fine.", "Good! I just finished a big assignment.", "Okay."], "answer": 2, "why": "The detail gives the other person a question to ask." },
+              { "q": "How much detail is right for small talk?", "options": ["None", "One short detail", "Your whole day", "Only bad news"], "answer": 1, "why": "One light detail keeps it easy for both people." }
+            ],
+            "roleplay": { "label": "BEFORE CLASS", "setting": "A classmate sits down next to you.", "character": "Classmate", "noise": "low", "hint": "Answer, then add one detail", "lines": ["Hey! How's it going?", "Oh nice. How's your week been so far?", "Same here, honestly. Did you start the reading yet?", "Ha, me neither. Okay, looks like class is starting."], "askBack": [true, true, false, false] },
+            "better": { "safe": "Good, thanks. A little tired.", "natural": "Pretty good! Just got out of my morning class.", "bold": "Good! I finally finished that assignment, so I'm relieved. You?" },
+            "mission": { "title": "Add one detail to \"Good\"", "task": "The next three times someone asks how you are, add one small detail.", "easier": "Do it once with someone you already know." }
+          },
+          {
+            "id": "2-1-2", "title": "Answer, add, ask back",
+            "rule": "When a classmate asks \"How was your weekend?\", they expect a short answer, one detail, and the question back. A one-word \"Good.\" can end the conversation.",
+            "steps": ["Answer", "Add", "Ask back"],
+            "phrases": ["Pretty good, thanks! How about you?", "It was chill. I finally ...", "Did you do anything fun?"],
+            "quiz": [
+              { "q": "A classmate says \"How's it going?\" as they walk past. What fits best?", "options": ["I'm fine. My exam went badly and I'm really tired.", "Good, you?", "Why do you ask?", "Smile and say nothing."], "answer": 1, "why": "In passing, \"How's it going?\" is a greeting. A short reply and the question back is all that's expected." },
+              { "q": "A classmate stops, sits down and asks \"How was your weekend?\" What fits best?", "options": ["Good.", "It was nice, I went hiking. How about yours?", "I do not want to say.", "Weekend."], "answer": 1, "why": "They stopped, so they want a real, short answer. Answer, add a detail, ask back." }
+            ],
+            "roleplay": { "label": "BEFORE CLASS", "setting": "Your classmate Jordan is in line next to you.", "character": "Jordan", "noise": "medium", "hint": "Answer, add one detail, ask back", "lines": ["Hey! How was your weekend?", "Oh nice! I mostly studied, ugh. Wait, are you ready for the quiz today?", "Ha, same. Do you want to go over the notes together after class?", "Cool, let's do it. See you in there!"], "askBack": [true, true, false, false] },
+            "better": { "safe": "Pretty good, thanks! How about you?", "natural": "It was nice, pretty chill. Did you do anything fun?", "bold": "So good. I finally did the Lands End trail. Have you been?" },
+            "mission": { "title": "Ask a classmate about their weekend before class", "task": "Ask \"How was your weekend?\", then ask one follow-up question about what they say.", "easier": "Just say \"Hey, how was your weekend?\" to one person." }
+          },
+          {
+            "id": "2-1-3", "title": "Weekend plans",
+            "rule": "\"Any plans for the weekend?\" is a Thursday and Friday classic. You do not need exciting plans. \"Nothing much, just relaxing\" is a perfectly good answer, as long as you ask back.",
+            "steps": ["Answer", "Add", "Ask back"],
+            "phrases": ["Nothing much, just catching up on sleep.", "I might check out the farmers market.", "What about you, any plans?"],
+            "quiz": [
+              { "q": "You have no weekend plans. Best answer?", "options": ["No.", "Nothing much, just relaxing. You?", "I have no friends here.", "Why?"], "answer": 1, "why": "Low-key plans are normal. The question back keeps it friendly." },
+              { "q": "\"I might check out...\" means:", "options": ["I will pay for it.", "I may go and see it.", "I will leave.", "I will inspect it."], "answer": 1, "why": "\"Check out\" means go and have a look." }
+            ],
+            "roleplay": { "label": "FRIDAY AFTERNOON", "setting": "You are packing up after your last class of the week.", "character": "Classmate", "noise": "medium", "hint": "Simple plans are fine. Ask back.", "lines": ["Finally Friday! Any plans for the weekend?", "Nice. I'm going to a concert on Saturday, I'm so excited.", "It's an indie band, they're playing downtown. Do you like live music?", "Well, have a great weekend!"], "askBack": [true, true, false, false] },
+            "better": { "safe": "Not much. How about you?", "natural": "Nothing crazy, just catching up on sleep. You?", "bold": "I might check out the farmers market on Sunday. What about you, anything fun?" },
+            "mission": { "title": "Ask someone about their weekend plans", "task": "On Thursday or Friday, ask one person \"Any plans for the weekend?\" and react to their answer.", "easier": "Ask it to a friend by text first, then to someone in person." }
+          }
+        ]
+      },
+      {
+        "title": "Finding common ground",
+        "lessons": [
+          {
+            "id": "2-2-1", "title": "\"Where are you from?\"",
+            "rule": "This question is usually friendly curiosity. A good answer is the place plus one hook the other person can ask about: a food, the weather, how long you have been here. Then ask where they are from.",
+            "steps": ["Place", "Hook", "Ask back"],
+            "phrases": ["I'm from Pune, in western India.", "I moved here about a year ago for school.", "How about you, are you from around here?"],
+            "quiz": [
+              { "q": "Best answer to \"Where are you from?\"", "options": ["India.", "I'm from India, a city called Pune. I moved here last fall. You?", "Why do you want to know?", "Far away."], "answer": 1, "why": "Place, one hook, and the question back." },
+              { "q": "\"Are you from around here?\" means:", "options": ["Do you live in this building?", "Did you grow up in this area?", "Are you lost?", "Do you work here?"], "answer": 1, "why": "It asks whether you are local." }
+            ],
+            "roleplay": { "label": "ORIENTATION EVENT", "setting": "You are at a welcome event, standing near the snacks.", "character": "Another student", "noise": "medium", "hint": "Place, one hook, ask back", "lines": ["Hi! I don't think we've met. I'm Sam. Where are you from?", "Oh cool! How long have you been here?", "I'm from Ohio, so pretty far from the ocean. What do you miss most from home?", "That sounds amazing. Well, it was really nice meeting you!"], "askBack": [true, false, false, false] },
+            "better": { "safe": "I'm from India. And you?", "natural": "I'm from Pune, in India. I moved here last fall. How about you?", "bold": "Pune, in western India. Best street food on earth. Are you from around here?" },
+            "mission": { "title": "Share one hook about home", "task": "The next time someone asks where you are from, add one detail and ask them back.", "easier": "Prepare your one-line answer and say it out loud twice at home." }
+          },
+          {
+            "id": "2-2-2", "title": "Hobbies and \"What do you do for fun?\"",
+            "rule": "You do not need an impressive hobby. Everyday things work: cooking, walking, shows, games. A specific detail (\"I've been trying to make ramen\") is more interesting than a category (\"cooking\").",
+            "steps": ["Thing", "Detail", "Ask back"],
+            "phrases": ["I've been getting into cooking lately.", "Mostly I just watch shows, honestly.", "What about you, what do you do for fun?"],
+            "quiz": [
+              { "q": "Which answer is most interesting?", "options": ["Sports.", "I like many things.", "I've been trying to learn to make ramen from scratch.", "Nothing."], "answer": 2, "why": "A specific detail gives the other person something to react to." },
+              { "q": "\"I've been getting into...\" means:", "options": ["I am entering a building.", "I recently started to enjoy something.", "I am in trouble.", "I am late."], "answer": 1, "why": "It describes a new or growing interest." }
+            ],
+            "roleplay": { "label": "STUDY BREAK", "setting": "You and a project teammate are waiting for others to arrive.", "character": "Teammate", "noise": "low", "hint": "A specific detail beats a category", "lines": ["So what do you do for fun when you're not studying?", "Oh nice! How did you get into that?", "I've been trying to run more, but I'm so bad at it. Do you have a favorite spot around here?", "I'll have to check it out. Oh, here come the others."], "askBack": [true, false, false, false] },
+            "better": { "safe": "I like cooking. And you?", "natural": "I've been getting into cooking lately. What about you?", "bold": "Lately I've been trying to make ramen from scratch. It's a mess. What do you do for fun?" },
+            "mission": { "title": "Ask someone what they do for fun", "task": "Ask one classmate or coworker \"What do you do for fun?\" and ask one follow-up question.", "easier": "Tell one person about something you did last weekend." }
+          },
+          {
+            "id": "2-2-3", "title": "Follow-up questions",
+            "rule": "The easiest way to keep a conversation going is to ask about the last thing they said. You do not need to be clever. \"Oh nice, how was it?\" works after almost anything.",
+            "steps": ["React", "Ask"],
+            "phrases": ["Oh nice, how was it?", "Wait, really? What happened?", "How did you get into that?"],
+            "quiz": [
+              { "q": "They say \"I went camping last weekend.\" Best follow-up?", "options": ["I do not like camping.", "Oh nice, where did you go?", "Okay.", "I went shopping."], "answer": 1, "why": "React, then ask about what they just said." },
+              { "q": "A reaction word before a question (\"Oh nice\", \"No way\") shows:", "options": ["You are bored", "You were listening and are interested", "You disagree", "You want to leave"], "answer": 1, "why": "Small reactions tell people you are with them." }
+            ],
+            "roleplay": { "label": "MONDAY MORNING", "setting": "A classmate is telling you about their weekend.", "character": "Classmate", "noise": "medium", "hint": "React, then ask about their last sentence", "lines": ["So I finally went to that new climbing gym on Saturday.", "It was so fun, but my arms are completely dead today.", "Yeah, I went with my roommate. She's way better than me.", "You should come with us sometime!"], "askBack": [true, true, true, false] },
+            "better": { "safe": "That's nice. How was it?", "natural": "Oh nice, how was it?", "bold": "No way, I've been wanting to try that! Was it hard for a first time?" },
+            "mission": { "title": "Ask two follow-up questions in a row", "task": "In one conversation today, ask two questions about what the other person just said.", "easier": "Ask one: \"Oh nice, how was it?\"" }
+          }
+        ]
+      },
+      {
+        "title": "Keeping it light",
+        "lessons": [
+          {
+            "id": "2-3-1", "title": "Safe topics",
+            "rule": "With people you do not know well, light topics work best: weather, food, shows, weekend plans, classes. Money, politics and religion usually wait until you know someone better.",
+            "phrases": ["Can you believe this weather?", "Have you tried the taco place on campus?", "Are you watching anything good lately?"],
+            "quiz": [
+              { "q": "Which is a safe opener with a new classmate?", "options": ["How much is your rent?", "Who did you vote for?", "Have you tried the new café by the library?", "Why are you single?"], "answer": 2, "why": "Food and places are easy, low-risk topics." },
+              { "q": "Talking about the weather is:", "options": ["Boring and avoided", "A common, friendly way to start", "Only for old people", "Rude"], "answer": 1, "why": "It is shared by everyone, so it is an easy way in." }
+            ],
+            "roleplay": { "label": "WAITING FOR THE ELEVATOR", "setting": "You are waiting with someone from your building.", "character": "Neighbor", "noise": "low", "hint": "Pick a light topic and ask back", "lines": ["Wow, it is really coming down out there today.", "Right? I forgot my umbrella, of course. Are you headed out?", "Nice. Have you tried that new ramen place around the corner?", "It's really good. Oh, here's the elevator."], "askBack": [true, false, true, false] },
+            "better": { "safe": "Yes, it is raining a lot.", "natural": "I know, right? I got soaked this morning.", "bold": "I know! I thought California was supposed to be sunny. Are you headed out in this?" },
+            "mission": { "title": "Start one chat with a light topic", "task": "Open a conversation with a comment about the weather, food or a class.", "easier": "Reply with one full sentence when someone else comments on the weather." }
+          },
+          {
+            "id": "2-3-2", "title": "Compliments, giving and getting",
+            "rule": "Small compliments about things (shoes, a bag, a presentation) are common and friendly. The expected reply is \"Thanks!\" plus a tiny detail. Refusing the compliment can feel awkward here.",
+            "steps": ["Thanks", "Detail"],
+            "phrases": ["I love your jacket!", "Thanks! I got it on sale.", "That was a great presentation, by the way."],
+            "quiz": [
+              { "q": "Someone says \"I love your backpack!\" Best reply?", "options": ["No, it is old and ugly.", "Thanks! I got it back home.", "Why?", "Silence"], "answer": 1, "why": "Accept with thanks and add a small detail." },
+              { "q": "A safe compliment for a classmate is about:", "options": ["Their body", "Their salary", "Their presentation or something they chose", "Their accent"], "answer": 2, "why": "Compliment choices and work, not bodies." }
+            ],
+            "roleplay": { "label": "AFTER A PRESENTATION", "setting": "You just presented in class. A classmate walks over.", "character": "Classmate", "noise": "low", "hint": "Say thanks, add a detail", "lines": ["Hey, that was a really good presentation!", "Seriously, your slides were so clear. How long did it take you?", "Well, it showed. Also, I love your laptop sticker.", "Ha, nice. Okay, see you Thursday!"], "askBack": [false, false, false, false] },
+            "better": { "safe": "Thank you so much.", "natural": "Thanks! I was so nervous.", "bold": "Thank you, that means a lot! I practiced it way too many times. Yours is next week, right?" },
+            "mission": { "title": "Give one small compliment", "task": "Compliment one person on something they chose or did.", "easier": "When you get a compliment, just say \"Thanks!\" without disagreeing." }
+          },
+          {
+            "id": "2-3-3", "title": "\"Same here!\" and showing you relate",
+            "rule": "Short agreeing phrases are how people show connection: \"Same here\", \"Me too\", \"Tell me about it\". After relating, add one line of your own so the talk moves forward.",
+            "steps": ["Relate", "Add"],
+            "phrases": ["Same here!", "Oh, tell me about it.", "Honestly, me too."],
+            "quiz": [
+              { "q": "A classmate says \"I'm so behind on the reading.\" Best reply?", "options": ["You should work harder.", "Same here. I haven't even opened chapter three.", "I am not.", "Okay."], "answer": 1, "why": "Relating builds connection. Advice was not asked for." },
+              { "q": "\"Tell me about it\" means:", "options": ["Please explain it to me.", "I completely agree, I feel the same.", "I do not believe you.", "Be quiet."], "answer": 1, "why": "It is a way of agreeing strongly, not a request." }
+            ],
+            "roleplay": { "label": "MIDTERM WEEK", "setting": "You are in the library with a classmate during exams.", "character": "Classmate", "noise": "low", "hint": "Relate, then add one line", "lines": ["I am so tired. I was up until two studying.", "Right? And this exam is going to be brutal.", "I just want it to be over. What are you doing after?", "That sounds perfect. Okay, back to it."], "askBack": [false, false, true, false] },
+            "better": { "safe": "Me too. I am very tired.", "natural": "Same here. I barely slept.", "bold": "Oh, tell me about it. I've had three coffees and it's not even noon." },
+            "mission": { "title": "Use \"Same here\" once", "task": "When someone shares a small complaint or feeling you share, say \"Same here\" and add one line.", "easier": "Say \"Me too!\"" }
+          }
+        ]
+      },
+      {
+        "title": "Exits",
+        "lessons": [
+          {
+            "id": "2-4-1", "title": "Ending a chat politely",
+            "rule": "Americans rarely just walk away. They signal the end first (\"Well...\", \"Anyway...\"), give a small reason, and say something warm. It takes five seconds and both people feel good.",
+            "steps": ["Signal", "Reason", "Warm close"],
+            "phrases": ["Well, I should get going.", "Anyway, I'll let you get back to it.", "It was great talking to you!"],
+            "quiz": [
+              { "q": "Which is the smoothest exit?", "options": ["Bye.", "Well, I should get to class. It was good seeing you!", "I am bored now.", "Walk away quietly"], "answer": 1, "why": "Signal, small reason, warm close." },
+              { "q": "\"I'll let you get back to it\" means:", "options": ["I am returning something.", "I will stop taking your time now.", "Come back later.", "You must go back."], "answer": 1, "why": "It is a polite way to end by respecting the other person's time." }
+            ],
+            "roleplay": { "label": "RUNNING INTO SOMEONE", "setting": "You bump into a classmate at the bookstore, but you have class soon.", "character": "Classmate", "noise": "medium", "hint": "Signal, small reason, warm close", "lines": ["Oh hey! Funny seeing you here. What are you up to?", "Nice. I'm just grabbing a notebook. This semester is flying by, right?", "Oh, for sure, don't be late! Good seeing you.", "See you Thursday!"], "askBack": [true, false, false, false] },
+            "better": { "safe": "Sorry, I have to go to class. Bye!", "natural": "Well, I should get going, I've got class. Good seeing you!", "bold": "Anyway, I've got to run to class, but it was so good running into you. See you Thursday?" },
+            "mission": { "title": "Use a three-part exit", "task": "End one conversation today with a signal, a reason and a warm close.", "easier": "Say \"Well, I should get going. See you!\"" }
+          },
+          {
+            "id": "2-4-2", "title": "\"We should hang out sometime\"",
+            "rule": "\"We should grab coffee sometime!\" is often a warm goodbye, not a real plan. If you want it to happen, suggest something specific. If they suggest a day, it is real.",
+            "phrases": ["Yeah, for sure!", "I'd love that. Are you free Thursday after class?", "Let me know when works for you."],
+            "quiz": [
+              { "q": "\"We should get lunch sometime!\" with no date most likely means:", "options": ["A firm plan", "A friendly goodbye that may or may not happen", "An insult", "They are hungry now"], "answer": 1, "why": "Without a day or time, it is mostly warmth." },
+              { "q": "To turn it into a real plan, you:", "options": ["Wait for them", "Suggest a specific day", "Say \"okay\" and leave", "Ask why"], "answer": 1, "why": "A specific suggestion makes it real, and most people welcome it." }
+            ],
+            "roleplay": { "label": "AFTER CLASS", "setting": "You had a good chat with a classmate and you are both leaving.", "character": "Classmate", "noise": "medium", "hint": "Suggest a specific day if you want it to happen", "lines": ["This was fun. We should grab coffee sometime!", "Oh, Thursday could work! What time are you thinking?", "Perfect. Want to meet at the café by the library?", "Great, it's a plan. See you then!"], "askBack": [true, false, false, false] },
+            "better": { "safe": "Yes, sure!", "natural": "Yeah, I'd love that!", "bold": "I'd love that. Are you free Thursday after class?" },
+            "mission": { "title": "Turn a \"sometime\" into a plan", "task": "When someone says \"we should hang out\", suggest a specific day.", "easier": "Reply \"Yeah, I'd love that!\" with energy." }
+          },
+          {
+            "id": "2-4-3", "title": "Saving a conversation that stalls",
+            "rule": "Silences happen to everyone. You can restart with a new light question, or end warmly. Either is fine. A two-second pause feels longer to you than to the other person.",
+            "phrases": ["So, how are your classes going?", "Anyway, what else is new?", "Well, I'll see you around!"],
+            "quiz": [
+              { "q": "The chat goes quiet. A good restart is:", "options": ["Stare at your phone", "\"So, how are your classes going?\"", "Apologize for your English", "Leave without a word"], "answer": 1, "why": "\"So...\" plus a new light question restarts things naturally." },
+              { "q": "A short silence in conversation is:", "options": ["A disaster", "Normal", "Proof they dislike you", "Rude"], "answer": 1, "why": "Pauses are normal. They feel longer from the inside." }
+            ],
+            "roleplay": { "label": "IN LINE TOGETHER", "setting": "You and a classmate are waiting in a long line. The chat has gone quiet.", "character": "Classmate", "noise": "medium", "hint": "\"So...\" plus a new question", "lines": ["Yeah. So... long line today.", "Oh, they're okay. My stats class is killing me though. What are you taking?", "That sounds way more interesting than stats.", "Oh, I'm up. Good talking to you!"], "askBack": [true, false, true, false] },
+            "better": { "safe": "How are your classes?", "natural": "So, how are your classes going?", "bold": "Right? Anyway, how's your semester going? Any class you actually like?" },
+            "mission": { "title": "Restart one stalled chat", "task": "The next time a conversation goes quiet, restart it with \"So, ...\" and a new question.", "easier": "End it warmly with \"Well, I'll see you around!\"" }
+          }
+        ]
+      }
+    ],
+    "boss": {
+      "id": "2-boss", "title": "Boss battle: the hallway chat",
+      "rule": "A full small-talk conversation with someone you half know: a greeting, your weekend, where you are from, a stall, and a polite exit. Answer, add, ask back, and leave warmly.",
+      "phrases": ["Pretty good! How about you?", "So, how are your classes going?", "Well, I should get going. Good seeing you!"],
+      "quiz": [
+        { "q": "The three moves that keep small talk alive are:", "options": ["Answer, add, ask back", "Listen, nod, leave", "Apologize, explain, repeat", "Agree, agree, agree"], "answer": 0, "why": "A short answer, one detail and a question back." }
+      ],
+      "roleplay": { "label": "BOSS BATTLE · HALLWAY CHAT", "setting": "A busy hallway between classes. Someone from your program stops to talk.", "character": "Taylor", "noise": "high", "hint": "Answer, add, ask back. Then exit warmly.", "lines": ["Hey! It's been a while. How have you been?", "Oh nice! I've been swamped with group projects. Did you do anything fun this weekend?", "That sounds great. Remind me, where are you from originally?", "Oh wow, I'd love to visit someday. So... yeah.", "Totally. Oh, I think my class is starting.", "You too! Let's catch up soon."], "askBack": [true, true, true, true, false, false] },
+      "better": { "safe": "I've been good, thanks. How about you?", "natural": "Pretty good, just busy with classes. How have you been?", "bold": "Good! Busy, but the fun kind. How about you, how's the semester treating you?" },
+      "mission": { "title": "Have a 2-minute chat with someone you half know", "task": "Stop and talk to an acquaintance for two minutes. Use answer, add, ask back, and a warm exit.", "easier": "Do a 30-second version: greeting, one question, warm exit." }
+    }
+  }
+]
