@@ -22,7 +22,7 @@ export function GET() {
 
 /** Turns one coach line into MP3 audio. */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'tts', 90)) return json({ error: 'Too many requests.' }, 429);
+  if (rateLimited(request, 'tts', 150)) return json({ error: 'Too many requests.' }, 429);
   const key = serverKey();
   if (!key) return json({ error: 'No Cartesia key on the server.' }, 401);
   let body: any;
@@ -46,6 +46,7 @@ export async function POST(request: Request) {
       language: 'en',
     }),
   });
-  if (!res.ok) return json({ error: `Cartesia answered ${res.status}.` }, res.status === 401 ? 401 : 502);
+  // Pass "busy" through, so the app retries instead of switching to the backup voice.
+  if (!res.ok) return json({ error: `Cartesia answered ${res.status}.` }, res.status === 401 ? 401 : res.status === 429 ? 429 : 502);
   return new Response(await res.arrayBuffer(), { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
 }

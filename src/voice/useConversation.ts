@@ -55,6 +55,7 @@ export function useConversation({ plan, onDone }: Options) {
     state: 'idle' as OrbState,
     finished: false,
     closing: false,
+    transitioning: false,
     recommended: undefined as string | undefined,
     discard: false,
   });
@@ -123,7 +124,7 @@ export function useConversation({ plan, onDone }: Options) {
   }, []);
 
   const say = useCallback(
-    (text: string, then: 'listen' | 'finish' = 'listen') => {
+    (text: string, then: 'listen' | 'finish' | (() => void) = 'listen') => {
       r.current.lastCoach = text;
       r.current.lines.push({ who: 'coach', text, seg: r.current.seg });
       setBubbles((b) => [...b, { who: 'coach', text }]);
@@ -136,6 +137,7 @@ export function useConversation({ plan, onDone }: Options) {
           setSpeaking(false);
           r.current.coachEndAt = Date.now();
           if (then === 'finish') return finish();
+          if (typeof then === 'function') return then();
           if (!live.current.ptt) beginListening();
           else go('idle');
         },
@@ -163,10 +165,29 @@ export function useConversation({ plan, onDone }: Options) {
       return say(next.say, 'finish');
     }
     if (next.done) {
-      r.current.seg += 1;
-      r.current.inSeg = 0;
-      setSegIdx(r.current.seg);
-      startNoise(quieter(plan.segments[r.current.seg].noise, live.current.maxNoise));
+      // Close this part, pause, then start the next one as its own lines: the coach's
+      // cue, then the new character's first line. Never one long run-on reply.
+      const tr = next.transition ?? { cue: plan.segments[r.current.seg + 1]?.cue, opener: plan.segments[r.current.seg + 1]?.opener ?? '' };
+      r.current.transitioning = true;
+      const startNext = () => {
+        if (!r.current.alive || r.current.finished || r.current.closing) return;
+        r.current.seg += 1;
+        r.current.inSeg = 0;
+        setSegIdx(r.current.seg);
+        startNoise(quieter(plan.segments[r.current.seg].noise, live.current.maxNoise));
+        setTimeout(() => {
+          if (!r.current.alive || r.current.finished || r.current.closing) return;
+          r.current.transitioning = false;
+          say(tr.opener);
+        }, 700);
+      };
+      return say(next.say, () => {
+        setTimeout(() => {
+          if (!r.current.alive || r.current.finished || r.current.closing) return;
+          if (tr.cue) say(tr.cue, startNext);
+          else startNext();
+        }, 500);
+      });
     }
     say(next.say);
   }, [say]);
@@ -238,7 +259,7 @@ export function useConversation({ plan, onDone }: Options) {
     const s = r.current.state;
     if (s === 'listening') return r.current.stopListen();
     if (s === 'speaking') {
-      if (r.current.closing) return;
+      if (r.current.closing || r.current.transitioning) return;
       r.current.cancelSpeak();
       setSpeaking(false);
       r.current.coachEndAt = Date.now();
@@ -250,7 +271,7 @@ export function useConversation({ plan, onDone }: Options) {
   /** Push-to-talk: hold to talk, release to send. */
   const pressIn = useCallback(() => {
     if (r.current.finished || !started) return;
-    if (r.current.state === 'speaking' && !r.current.closing) {
+    if (r.current.state === 'speaking' && !r.current.closing && !r.current.transitioning) {
       r.current.cancelSpeak();
       setSpeaking(false);
       r.current.coachEndAt = Date.now();
@@ -281,7 +302,7 @@ export function useConversation({ plan, onDone }: Options) {
       const clean = text.trim();
       if (!clean || r.current.finished || r.current.state === 'thinking') return;
       if (r.current.state === 'speaking') {
-        if (r.current.closing) return;
+        if (r.current.closing || r.current.transitioning) return;
         r.current.cancelSpeak();
         setSpeaking(false);
       }
@@ -305,6 +326,7 @@ export function useConversation({ plan, onDone }: Options) {
   const wrapUp = useCallback(async () => {
     if (r.current.finished || r.current.closing) return;
     if (!r.current.turns.length) return finish();
+    r.current.transitioning = false;
     r.current.closing = true;
     r.current.cancelSpeak();
     r.current.stopListen();

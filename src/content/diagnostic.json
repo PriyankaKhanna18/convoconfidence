@@ -1,48 +1,74 @@
 {
   "parts": [
     {
-      "key": "warmup", "label": "WARM-UP", "noise": "off", "speaker": "your coach",
-      "opener": "Hi {name}! I'm {coach}, your coach. Let's just chat for a few minutes, no pressure. To start, tell me a bit about yourself.",
-      "goals": ["Get to know the learner: who they are and what they do", "Find out what brought them to the US", "React with real interest to their answers"],
-      "fallback": ["Nice. And what brought you to the US?", "That sounds like a big step. How's it been so far?"],
-      "minTurns": 2, "maxTurns": 3, "askBack": false
+      "key": "warmup",
+      "label": "WARM-UP",
+      "noise": "off",
+      "speaker": "your coach",
+      "opener": "Hi {name}! I'm {coach}, your coach. This is just a quick, relaxed chat. To start, tell me a little about yourself.",
+      "goals": [
+        "Get to know the learner: who they are and what they do, and what brought them to the US",
+        "React with real interest to their answers"
+      ],
+      "fallback": [
+        "Nice. And what brought you to the US?"
+      ],
+      "minTurns": 1,
+      "maxTurns": 2,
+      "askBack": false
     },
     {
-      "key": "cafe", "label": "CAFÉ ORDER", "noise": "medium", "speaker": "a barista at a busy campus café", "cue": "Now let's play a scene. Imagine you're at a café, and I'm the barista.",
+      "key": "cafe",
+      "label": "CAFÉ ORDER",
+      "noise": "medium",
+      "speaker": "a barista at a busy campus café",
+      "cue": "Now let's try a quick scene. I'll be a barista at a busy café, and you're ordering.",
       "opener": "Hi there! What can I get started for you?",
-      "goals": ["Take the learner's drink order", "Tell them you're out of one thing they asked for (or out of oat milk if nothing fits) and see how they handle it", "Confirm size or a small detail"],
-      "fallback": ["Ah, sorry, we're actually out of oat milk today. What would you like instead?", "Got it. And what size?"],
-      "minTurns": 2, "maxTurns": 3, "askBack": false
+      "goals": [
+        "Take the learner's drink order",
+        "Tell them you're out of one thing they asked for (or out of oat milk if nothing fits) and see how they handle it",
+        "Confirm size or a small detail"
+      ],
+      "fallback": [
+        "Ah, sorry, we're actually out of oat milk today. What would you like instead?",
+        "Got it. And what size?"
+      ],
+      "minTurns": 2,
+      "maxTurns": 3,
+      "askBack": false
     },
     {
-      "key": "smalltalk", "label": "SMALL TALK", "noise": "low", "speaker": "a friendly classmate before class starts", "cue": "Okay, switching it up. I'm your classmate now.",
+      "key": "smalltalk",
+      "label": "SMALL TALK",
+      "noise": "low",
+      "speaker": "a friendly classmate before class starts",
+      "cue": "Last one. This time I'm your classmate, and we're chatting before class starts.",
       "opener": "Hey! So, how's your week going?",
-      "goals": ["Casual small talk about their week", "Ask about weekend plans", "Leave room for them to ask you something back, and answer it if they do"],
-      "fallback": ["Nice! Anything fun coming up this weekend?", "Oh cool. I might just relax, honestly."],
-      "minTurns": 2, "maxTurns": 3, "askBack": true
-    },
-    {
-      "key": "opinion", "label": "AN OPINION", "noise": "off", "speaker": "your coach", "cue": "Back to me as your coach. I'd love your opinion on something.",
-      "opener": "Should all classes be recorded so students can watch them later? What do you think?",
-      "goals": ["Get the learner's opinion and at least one reason", "Then politely push back with the opposite view (recordings mean fewer people come to class) and ask how they'd respond"],
-      "fallback": ["Hmm, I actually see it the other way. I think recordings mean nobody comes to class. How would you respond to that?"],
-      "minTurns": 2, "maxTurns": 3, "askBack": false
-    },
-    {
-      "key": "pro", "label": "PROFESSIONAL MOMENT", "noise": "off", "proOnly": true, "speaker": "an interviewer at a company", "cue": "One more. Imagine I'm interviewing you for a job.",
-      "opener": "So, walk me through a project you're proud of.",
-      "goals": ["Hear about a project they are proud of", "Ask one natural follow-up about their role or a challenge"],
-      "fallback": ["Interesting. What was the hardest part, and how did you handle it?"],
-      "minTurns": 1, "maxTurns": 2, "askBack": false
+      "goals": [
+        "Casual small talk about their week",
+        "Ask about weekend plans",
+        "Leave room for them to ask you something back, and answer it if they do"
+      ],
+      "fallback": [
+        "Nice! Anything fun coming up this weekend?",
+        "Oh cool. I might just relax, honestly."
+      ],
+      "minTurns": 2,
+      "maxTurns": 3,
+      "askBack": true
     }
   ],
   "selfRating": [
     "I feel relaxed when I speak English with strangers.",
-    "I can start a conversation without rehearsing it first.",
-    "I speak up in class or meetings when I have something to say.",
     "I can keep talking even when I make a mistake.",
-    "Phone calls in English feel manageable.",
     "After a conversation, I feel good about how it went."
   ],
-  "acks": ["Got it.", "Nice.", "Okay, thanks for sharing that.", "Mm-hm.", "I hear you.", "Good."]
+  "acks": [
+    "Got it.",
+    "Nice.",
+    "Okay, thanks for sharing that.",
+    "Mm-hm.",
+    "I hear you.",
+    "Good."
+  ]
 }

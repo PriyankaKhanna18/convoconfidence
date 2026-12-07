@@ -41,7 +41,7 @@ function openAiCompatible(url: string, model: string) {
  * count against max_tokens, so the budget is small and fixed and max_tokens is
  * raised to leave room for the answer. Only "text" blocks are read.
  */
-async function cohere(key: string, req: ChatReq, signal: AbortSignal) {
+async function cohere(key: string, req: ChatReq, signal: AbortSignal, retry = true): Promise<string> {
   const res = await fetch('https://api.cohere.com/v2/chat', {
     method: 'POST',
     signal,
@@ -56,7 +56,12 @@ async function cohere(key: string, req: ChatReq, signal: AbortSignal) {
       ...(req.json ? { response_format: { type: 'json_object' } } : {}),
     }),
   });
-  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    const body = (await res.text()).slice(0, 200);
+    // Cohere sometimes answers "no valid response generated"; a second try usually works.
+    if (retry && (res.status === 422 || res.status >= 500) && !signal.aborted) return cohere(key, { ...req, temperature: Math.min(1, req.temperature + 0.15) }, signal, false);
+    throw new Error(`${res.status} ${body}`);
+  }
   const data: any = await res.json();
   if (data?.finish_reason === 'MAX_TOKENS') throw new Cutoff('cut off');
   return (data?.message?.content ?? [])

@@ -105,23 +105,66 @@ if (w) cartesiaReady();
 let player: any;
 const clips = new Map<string, Promise<string>>();
 
+// Cartesia allows only a few requests at once per account. Asking for every
+// sentence together got the later ones refused, and those were then read by the
+// browser's voice: two different voices in one reply. Requests now queue, at most
+// two at a time, and a refusal is retried before the backup voice is ever used.
+const MAX_IN_FLIGHT = 2;
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (inFlight >= MAX_IN_FLIGHT) await new Promise<void>((go) => waiting.push(go));
+  inFlight++;
+  try {
+    return await fn();
+  } finally {
+    inFlight--;
+    waiting.shift()?.();
+  }
+}
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function clipUrl(text: string, pref: string, slow: boolean, signal?: AbortSignal): Promise<string> {
   const id = `${pref}|${slow ? 's' : 'n'}|${text}`;
   const hit = clips.get(id);
   if (hit) return hit;
-  const p = fetch('/api/voice', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice: pref, speed: slow ? 'slow' : undefined }),
-    signal,
-  }).then(async (res) => {
-    if (!res.ok) throw new Error(`voice ${res.status}`);
-    return URL.createObjectURL(await res.blob());
-  });
+  const p = (async () => {
+    for (let attempt = 0; ; attempt++) {
+      if (signal?.aborted) throw new Error('aborted');
+      const res = await slot(() =>
+        fetch('/api/voice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: pref, speed: slow ? 'slow' : undefined }),
+          signal,
+        }),
+      );
+      if (res.ok) return URL.createObjectURL(await res.blob());
+      // Busy or a hiccup: wait a moment and try again. A missing key is final.
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+        await pause(350 * (attempt + 1) + Math.random() * 200);
+        continue;
+      }
+      throw new Error(`voice ${res.status}`);
+    }
+  })();
   p.catch(() => clips.delete(id));
   if (clips.size > 60) clips.clear();
   clips.set(id, p);
   return p;
+}
+
+/** Joins short sentences into chunks, so a reply needs fewer requests and sounds more connected. */
+function chunks(text: string): string[] {
+  const out: string[] = [];
+  for (const sn of sentences(text)) {
+    const last = out[out.length - 1];
+    // The first chunk stays short so the voice starts quickly.
+    if (last && out.length > 1 && last.length + sn.length < 220) out[out.length - 1] = `${last} ${sn}`;
+    else if (last && out.length === 1 && last.length < 40 && last.length + sn.length < 120) out[0] = `${last} ${sn}`;
+    else out.push(sn);
+  }
+  return out;
 }
 
 // Loudness of the coach's voice, for the avatar's mouth. Read from the audio
@@ -193,7 +236,7 @@ export function speak(text: string, pref: string, onEnd: () => void, opts: { slo
     onEnd();
   };
   // If nothing can speak (or it silently fails), keep the conversation moving.
-  const guard = setTimeout(done, w ? 8000 + text.length * 95 : 600 + text.length * 45);
+  const guard = setTimeout(done, w ? 12000 + text.length * 95 : 600 + text.length * 45);
   const cancel = () => {
     finished = true;
     speakingNow = false;
@@ -205,32 +248,64 @@ export function speak(text: string, pref: string, onEnd: () => void, opts: { slo
     if (finished) return;
     if (!ttsSupported()) return;
     begin();
-    stop = browserSpeak(parts.slice(from).join(' '), pref, done, opts.slow ? 0.75 : 1);
+    const rest = parts.slice(from).join(' ');
+    // The backup voice can fail silently, so it gets its own guard.
+    const backupGuard = setTimeout(done, 8000 + rest.length * 95);
+    const end = () => {
+      clearTimeout(backupGuard);
+      done();
+    };
+    const halt = browserSpeak(rest, pref, end, opts.slow ? 0.75 : 1);
+    stop = () => {
+      clearTimeout(backupGuard);
+      halt();
+    };
   };
   if (!w) return cancel;
 
   cartesiaReady().then(async (ready) => {
     if (finished) return;
     if (!ready || !abort || typeof Audio === 'undefined') return fallback();
-    const parts = sentences(text);
-    const urls = parts.map((p) => clipUrl(p, pref, !!opts.slow, abort.signal));
-    urls.forEach((u) => u.catch(() => {}));
+    const parts = chunks(text);
+    // Fetch the chunk being played and the next one; later ones are asked for as we go.
+    const urls: (Promise<string> | undefined)[] = [];
+    const want = (i: number) => {
+      if (i >= parts.length || urls[i]) return;
+      const u = clipUrl(parts[i], pref, !!opts.slow, abort.signal);
+      u.catch(() => {});
+      urls[i] = u;
+    };
+    want(0);
+    want(1);
     player ??= new Audio();
     attachMeter();
     for (let i = 0; i < parts.length; i++) {
       if (finished) return;
+      want(i);
+      want(i + 1);
       let url: string;
       try {
-        url = await Promise.race([urls[i], new Promise<string>((_, no) => setTimeout(() => no(new Error('slow')), i === 0 ? 5000 : 8000))]);
+        // Retries can take a few seconds; only then does the backup voice take over.
+        url = await Promise.race([urls[i]!, new Promise<string>((_, no) => setTimeout(() => no(new Error('slow')), i === 0 ? 7000 : 10000))]);
       } catch {
         return fallback(i, parts);
       }
       if (finished) return;
+      // Once the voice is playing, the overall guard no longer applies: each chunk has its own.
+      clearTimeout(guard);
       const ok = await new Promise<boolean>((resolve) => {
-        player.onended = () => resolve(true);
-        player.onerror = () => resolve(false);
+        const watchdog = setTimeout(() => resolve(true), 30000);
+        player.onended = () => {
+          clearTimeout(watchdog);
+          resolve(true);
+        };
+        player.onerror = () => {
+          clearTimeout(watchdog);
+          resolve(false);
+        };
         player.src = url;
         stop = () => {
+          clearTimeout(watchdog);
           player.onended = null;
           player.onerror = null;
           player.pause();
@@ -239,7 +314,10 @@ export function speak(text: string, pref: string, onEnd: () => void, opts: { slo
         player
           .play()
           .then(begin)
-          .catch(() => resolve(false));
+          .catch(() => {
+            clearTimeout(watchdog);
+            resolve(false);
+          });
       });
       if (!ok) return fallback(i, parts);
     }
