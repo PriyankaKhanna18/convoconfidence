@@ -44,7 +44,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "tsx --test src/kpi/compute.test.ts src/kpi/praise.test.ts src/convo/director.test.ts",
+    "test": "tsx --test src/kpi/compute.test.ts src/kpi/praise.test.ts src/convo/director.test.ts src/ui/avatar/looks.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "expo export -p web"
   },

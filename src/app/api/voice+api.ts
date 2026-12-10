@@ -11,6 +11,14 @@ const NAMES = ['CARTESIA_KEY', 'CARTESIA_API_KEY'];
 const VOICES: Record<string, string> = {
   'Female voice': 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4', // Skylar
   'Male voice': '47c38ca4-5f35-497b-b1a3-415245fb35e1', // Daniel
+  // Characters the coach plays (barista, professor...) get their own American voices,
+  // so they never sound like the coach.
+  'f-young': 'e8e5fffb-252c-436d-b842-8879b84445b6', // Cathy
+  'f-adult': '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', // Jacqueline
+  'f-mature': '26403c37-80c1-4a1a-8692-540551ca2ae5', // Marian
+  'm-young': '630ed21c-2c5c-41cf-9d82-10a7fd668370', // Corey
+  'm-adult': 'c961b81c-a935-4c17-bfb3-ba2239de8c2f', // Kyle
+  'm-mature': '1fcd23d0-bf12-4896-8f60-4f21ef5c9b98', // Austin
 };
 
 const serverKey = () => secret(...NAMES);

@@ -1,3 +1,4 @@
+import { isCoach, lookFor } from '@/ui/avatar/looks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { transcribeTurn, useServerAi } from '@/ai/client';
 import { Line, nextLine } from '@/convo/director';
@@ -39,6 +40,8 @@ export function useConversation({ plan, onDone }: Options) {
   const [segIdx, setSegIdx] = useState(0);
   const [turnCount, setTurnCount] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  /** Who is talking right now: the coach, or the character the coach is playing. */
+  const [talker, setTalker] = useState<string>('your coach');
   const [heardSpeech, setHeardSpeech] = useState(false);
 
   const r = useRef({
@@ -124,14 +127,17 @@ export function useConversation({ plan, onDone }: Options) {
   }, []);
 
   const say = useCallback(
-    (text: string, then: 'listen' | 'finish' | (() => void) = 'listen') => {
+    (text: string, then: 'listen' | 'finish' | (() => void) = 'listen', as: 'role' | 'coach' = 'role') => {
       r.current.lastCoach = text;
       r.current.lines.push({ who: 'coach', text, seg: r.current.seg });
       setBubbles((b) => [...b, { who: 'coach', text }]);
+      // Characters get their own look and voice; the coach keeps the learner's chosen voice.
+      const who = as === 'coach' ? 'your coach' : live.current.plan.segments[r.current.seg]?.speaker ?? 'your coach';
+      setTalker(who);
       go('speaking');
       r.current.cancelSpeak = speak(
         text,
-        live.current.voice,
+        isCoach(who) ? live.current.voice : lookFor(who).voice,
         () => {
           if (!r.current.alive) return;
           setSpeaking(false);
@@ -162,7 +168,7 @@ export function useConversation({ plan, onDone }: Options) {
     if (next.lesson) r.current.recommended = next.lesson;
     if (next.done && isLast) {
       r.current.closing = true;
-      return say(next.say, 'finish');
+      return say(next.say, 'finish', 'coach');
     }
     if (next.done) {
       // Close this part, pause, then start the next one as its own lines: the coach's
@@ -184,10 +190,10 @@ export function useConversation({ plan, onDone }: Options) {
       return say(next.say, () => {
         setTimeout(() => {
           if (!r.current.alive || r.current.finished || r.current.closing) return;
-          if (tr.cue) say(tr.cue, startNext);
+          if (tr.cue) say(tr.cue, startNext, 'coach');
           else startNext();
         }, 500);
-      });
+      }, 'coach');
     }
     say(next.say);
   }, [say]);
@@ -340,7 +346,7 @@ export function useConversation({ plan, onDone }: Options) {
     const next = await nextLine(closingPlan, last, r.current.lines, 1, praiseFacts(r.current.turns, { phrases: seg.phrases }));
     if (!r.current.alive || r.current.finished) return;
     if (next.lesson) r.current.recommended = next.lesson;
-    say(next.say, 'finish');
+    say(next.say, 'finish', 'coach');
   }, [finish, say]);
 
   useEffect(() => {
@@ -363,6 +369,7 @@ export function useConversation({ plan, onDone }: Options) {
     error,
     ptt,
     speaking,
+    talker,
     heardSpeech,
     canListen: canHear(),
     turnCount,

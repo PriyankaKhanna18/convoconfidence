@@ -8,7 +8,7 @@ import { useTheme } from "@/theme/useTheme";
 import { AvatarSvg } from "@/ui/AvatarSvg";
 import { Btn, Eyebrow, Pill, Screen, T } from "@/ui/kit";
 import { useReduceMotion } from "@/ui/Orb";
-import { goHome } from "@/ui/nav";
+import { TopBar } from "@/ui/nav";
 
 const UNLOCKS: Record<number, string> = {
   2: "a new hair style",
@@ -103,6 +103,7 @@ export default function LevelUp() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Confetti />
       <Screen scroll={false} gap={20}>
+        <TopBar back={false} />
         <View
           style={{
             flex: 1,
@@ -155,7 +156,6 @@ export default function LevelUp() {
           {replayId && findLesson(replayId) ? (
             <Btn label="Practice this lesson again" kind="outline" height={50} onPress={() => router.replace(`/lesson/${replayId}/roleplay${lastRound ? `?again=${lastRound.id}` : ''}`)} />
           ) : null}
-          <Btn label="Back to home" kind="ghost" height={44} onPress={() => goHome(router)} />
         </View>
       </Screen>
     </View>

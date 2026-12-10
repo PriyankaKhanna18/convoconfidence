@@ -23,7 +23,9 @@ export function VoicePanel({ convo, size = 168, idleLabel = 'Tap to start', comp
   const [text, setText] = useState('');
   const ptt = convo.ptt;
   const a = accent(t, STATE_ACCENT[convo.state]);
-  const who = speakerName(convo.segment?.speaker ?? 'coach');
+  const talker = convo.started ? convo.talker : convo.segment?.speaker ?? 'your coach';
+  const who = speakerName(talker);
+  const lastLine = [...convo.bubbles].reverse().find((b) => b.who === 'coach')?.text ?? '';
 
   const label = !convo.started
     ? idleLabel
@@ -73,7 +75,8 @@ export function VoicePanel({ convo, size = 168, idleLabel = 'Tap to start', comp
         state={convo.state}
         speaking={convo.speaking}
         size={size}
-        look={who === 'Coach' ? 'coach' : 'partner'}
+        speaker={talker}
+        line={lastLine}
         onPress={holdMode ? undefined : convo.tap}
         onPressIn={holdMode ? convo.pressIn : undefined}
         onPressOut={holdMode ? convo.pressOut : undefined}

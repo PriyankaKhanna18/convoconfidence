@@ -27,7 +27,7 @@ const isMale = (name: string) => MALE.test(name) && !/female/i.test(name);
  */
 function pickVoice(pref: string): any {
   const voices: any[] = w.speechSynthesis.getVoices() ?? [];
-  const wantMale = pref === 'Male voice';
+  const wantMale = pref === 'Male voice' || pref.startsWith('m-');
   let best: any;
   let bestScore = -1;
   for (const v of voices) {
@@ -81,7 +81,7 @@ function browserSpeak(text: string, pref: string, done: () => void, rate = 1): (
     u.lang = voice?.lang ?? 'en-US';
     u.rate = rate;
     // Shifting the pitch makes Google's voices sound synthetic, so they play as recorded.
-    u.pitch = google ? 1 : pref === 'Male voice' ? 0.9 : 1.05;
+    u.pitch = google ? 1 : pref === 'Male voice' || pref.startsWith('m-') ? 0.9 : 1.05;
     if (i === parts.length - 1) u.onend = done;
     u.onerror = done;
     w.speechSynthesis.speak(u);
