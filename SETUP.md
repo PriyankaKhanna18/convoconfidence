@@ -6,7 +6,7 @@ Redeploy after adding `EXPO_PUBLIC_*` values, because they are built into the pa
 
 | Variable | What it switches on | Where to get it |
 |---|---|---|
-| `GROQ_API_KEY` | **Recommended.** Fast AI coach (Llama 3.3 70B) **and** full speech analysis (Whisper: filler words). | console.groq.com → API Keys (free plan) |
+| `GROQ_API_KEY` | **Recommended.** Fast AI coach (gpt-oss-120b) **and** full speech analysis (Whisper: filler words). | console.groq.com → API Keys (free plan) |
 | `GEMINI_API_KEY` | Second AI fallback (Gemini 2.5 Flash). Optional. | aistudio.google.com → Get API key |
 | `COHERE_KEY` | Last AI fallback. Already set. | dashboard.cohere.com |
 | `CARTESIA_KEY` | Natural coach voice. Already set. Without it the browser's voice is used. | play.cartesia.ai |
