@@ -12,7 +12,7 @@ import { VoicePanel } from '@/ui/VoicePanel';
 import { quieter } from '@/voice/speech';
 import { useConversation } from '@/voice/useConversation';
 
-function Play({ id, lessonRef }: { id: string; lessonRef: LessonRef }) {
+function Play({ id, lessonRef, again }: { id: string; lessonRef: LessonRef; again?: string }) {
   const t = useTheme();
   const router = useRouter();
   const { addSession, noise: maxNoise, profile, sessions } = useApp();
@@ -21,7 +21,12 @@ function Play({ id, lessonRef }: { id: string; lessonRef: LessonRef }) {
   const { lesson, isBoss } = lessonRef;
   const rp = lesson.roleplay;
   const noise = quieter(rp.noise, maxNoise);
-  const plan = useMemo(() => lessonPlan(lessonRef, profile), [lessonRef, profile]);
+  const prev = again ? sessions.find((s) => s.id === again) : undefined;
+  const plan = useMemo(
+    () => lessonPlan(lessonRef, profile, again ? { focus: prev?.notes?.next } : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lessonRef, profile, again],
+  );
   const firstVoiceSession = !sessions.some((s) => s.turns.some((x) => !x.typed));
 
   const convo = useConversation({
@@ -56,6 +61,16 @@ function Play({ id, lessonRef }: { id: string; lessonRef: LessonRef }) {
       <T size={14} c={t.ink2}>
         {rp.setting} Your coach plays the {rp.character.toLowerCase()} and will react to whatever you say.
       </T>
+      {again && prev?.notes?.next ? (
+        <View style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: t.surface2 }}>
+          <T size={13} c={t.ink2} lh={1.4}>
+            <T size={13} w="bold" c={t.lemonText}>
+              Round {(sessions.filter((s) => s.lessonId === id).length) + 1}. This time, try:{' '}
+            </T>
+            {prev.notes.next.replace(/^next time,?\s*/i, '').replace(/^./, (c) => c.toUpperCase())}
+          </T>
+        </View>
+      ) : null}
       {!convo.started && firstVoiceSession ? <MicCheck /> : null}
       <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ gap: 10, paddingVertical: 4 }} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })}>
         {convo.bubbles.map((b, i) => (
@@ -75,8 +90,8 @@ function Play({ id, lessonRef }: { id: string; lessonRef: LessonRef }) {
 }
 
 export default function Roleplay() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, again } = useLocalSearchParams<{ id: string; again?: string }>();
   const ref = findLesson(id);
   if (!ref) return <Redirect href="/(tabs)/lessons" />;
-  return <Play key={id} id={id} lessonRef={ref} />;
+  return <Play key={`${id}:${again ?? ''}`} id={id} lessonRef={ref} again={again} />;
 }

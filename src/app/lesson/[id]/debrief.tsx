@@ -48,25 +48,40 @@ export default function Debrief() {
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const notes = session.notes ? { well: cap(session.notes.well), next: cap(session.notes.next) } : { well: cap(rules.well), next: cap(rules.next) };
   const firstTime = !done[id];
+  const rounds = sessions.filter((x) => x.lessonId === id && x.at <= session.at);
+  const before = rounds.length > 1 ? rounds[rounds.length - 2].kpis : undefined;
+  const was = (v: number | null | undefined, f: (n: number) => string) => (before && v != null ? ` · last time ${f(v)}` : '');
 
   const tiles: [string, string, string, string][] = [
-    [k.latencyS == null ? '–' : `${k.latencyS.toFixed(1)} s`, 'Time to reply', 'Goal under 1.0', t.brandText],
-    [k.fillersPer100 == null ? '–' : String(k.fillersPer100), 'Fillers per 100 words', k.fillersPer100 == null ? 'Not measured' : 'Goal under 4', t.mintText],
+    [k.latencyS == null ? '–' : `${k.latencyS.toFixed(1)} s`, 'Time to reply', `Goal under 1.0${was(before?.latencyS, (n) => `${n.toFixed(1)} s`)}`, t.brandText],
+    [k.fillersPer100 == null ? '–' : String(k.fillersPer100), 'Fillers per 100 words', k.fillersPer100 == null ? 'Not measured' : `Goal under 4${was(before?.fillersPer100, String)}`, t.mintText],
     [askable.length ? `${asked} of ${askable.length}` : `${k.wordsPerTurn}`, askable.length ? 'Asked back' : 'Words per turn', askable.length ? 'Goal over half' : 'Goal 8 to 40', t.skyText],
   ];
 
+  const again = () => router.replace(`/lesson/${id}/roleplay?again=${session.id}`);
+
   const finish = () => {
-    const before = currentLevel(placement, done);
+    const lvl = currentLevel(placement, done);
     completeLesson(id);
-    if (isBoss && firstTime && ref.level.n === before && before < 6) return router.replace(`/levelup?level=${before + 1}&from=${id}`);
+    if (isBoss && firstTime && ref.level.n === lvl && lvl < 6) return router.replace(`/levelup?level=${lvl + 1}&from=${id}`);
     router.replace(`/levelup?done=${id}`);
   };
 
   return (
-    <Screen gap={16} top={24} footer={<Btn label={firstTime ? `Accept mission and finish lesson` : 'Finish lesson'} onPress={finish} />}>
+    <Screen gap={16} top={24} footer={
+        <>
+          <Btn label={firstTime ? `Accept mission and finish lesson` : 'Finish lesson'} onPress={finish} />
+          <Btn label="Practice the scene again" kind="outline" height={50} onPress={again} />
+        </>
+      }>
       <LessonHeader step={3} title={lesson.title} />
       <Eyebrow>FEEDBACK{firstTime ? ` · +${isBoss ? XP.boss : XP.lesson} XP` : ''}</Eyebrow>
       <H1>Nice work, {profile.name}!</H1>
+      {rounds.length > 1 ? (
+        <T size={13} c={t.ink3}>
+          Round {rounds.length} of this scene.
+        </T>
+      ) : null}
       {session.best ? (
         <View style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.lemon }}>
           <T size={14} w="semibold" c={t.lemonText}>

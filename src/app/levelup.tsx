@@ -78,7 +78,7 @@ function Confetti() {
 export default function LevelUp() {
   const t = useTheme();
   const router = useRouter();
-  const { level, mission, done: doneId } = useLocalSearchParams<{
+  const { level, mission, done: doneId, from } = useLocalSearchParams<{
     level?: string;
     from?: string;
     mission?: string;
@@ -96,6 +96,8 @@ export default function LevelUp() {
     : undefined;
   const finished = doneId ? findLesson(doneId) : undefined;
   const isDone = !isLevel && !!finished;
+  const replayId = isDone ? doneId : isLevel ? from : undefined;
+  const lastRound = useApp((s) => [...s.sessions].reverse().find((x) => x.lessonId === replayId));
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -150,7 +152,10 @@ export default function LevelUp() {
               router.replace(`/lesson/${next.id}`);
             }}
           />
-          <Btn label="Back to home" kind="outline" height={50} onPress={() => goHome(router)} />
+          {replayId && findLesson(replayId) ? (
+            <Btn label="Practice this lesson again" kind="outline" height={50} onPress={() => router.replace(`/lesson/${replayId}/roleplay${lastRound ? `?again=${lastRound.id}` : ''}`)} />
+          ) : null}
+          <Btn label="Back to home" kind="ghost" height={44} onPress={() => goHome(router)} />
         </View>
       </Screen>
     </View>

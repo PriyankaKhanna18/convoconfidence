@@ -85,8 +85,17 @@ export function diagnosticPlan(p: Profile): Plan {
   };
 }
 
-export function lessonPlan(ref: LessonRef, p: Profile): Plan {
+/** A repeat run of a lesson's role-play: what to work on this time. */
+export type Retry = { focus?: string };
+
+export function lessonPlan(ref: LessonRef, p: Profile, retry?: Retry): Plan {
   const rp = ref.lesson.roleplay;
+  const again = retry
+    ? [
+        'This is a repeat run of a scene the learner already did. Keep the same setting and character, but change the details (names, items, a small surprise) so it is not the same conversation.',
+        ...(retry.focus ? [`The learner is working on this, from their last feedback: ${retry.focus} Give them chances to do it. Don't announce it during the scene.`] : []),
+      ]
+    : [];
   const beats = rp.lines.map((l, i) => `${i + 1}. "${l}"`).join(' ');
   return {
     kind: 'lesson',
@@ -103,6 +112,7 @@ export function lessonPlan(ref: LessonRef, p: Profile): Plan {
         goals: [
           `Scene outline: the moments to get through, roughly in this order. These are examples of what happens, NOT a script: say them in your own words and react to the learner (skip a moment if they already covered it): ${beats}`,
           `The lesson is about: ${ref.lesson.rule}`,
+          ...again,
         ],
         opener: rp.lines[0],
         fallback: rp.lines.slice(1),
