@@ -120,6 +120,5 @@ src/theme/    color tokens for light and dark
 
 ## Still open
 
-- Supabase project and Google sign-in client not set up yet (see SETUP.md).
 - Fill in the recording retention period on the consent screen.
 - Levels 3 to 6 content is shorter than Levels 1 and 2 and needs a cultural-accuracy review.
